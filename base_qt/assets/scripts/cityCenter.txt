@@ -1,0 +1,177 @@
+// cityCenter. Downtown block, 200x200 plot. A tiered central tower
+// (brick podium, grammar-glass mid, metal spire) sits in the middle,
+// with four corner towers around it and four cantilevered balconies
+// off tier2. A raised stone plaza with lamp posts and planted islands
+// fills the inner square; concrete street wraps the outside. The
+// central spire peaks at y=116.
+//
+// Layout (top-down, X across, Z away from default camera-front):
+//
+//                  +-------------------+
+//                  |  NW tower   NE   |
+//                  |             tower |
+//                  |       *PLAZA*     |   <- raised stone, 4 lamps,
+//                  |    *CENTRAL TIER* |       4 grass planters
+//                  |       SPIRE       |
+//                  |  SW tower   SE   |
+//                  |  (hip roof)       |
+//                  +-------------------+
+//                       (concrete street)
+
+let FLOOR_PCTS = [0.05, 0.052, 0.0555, 0.0588, 0.0625, 0.0666, 0.0714, 0.0769, 0.083, 0.091, 0.1, 0.111, 0.125, 0.143, 0.1666, 0.2, 0.25, 0.333, 0.5]
+let ROOM_PCTS  = [0.0833, 0.0909, 0.1, 0.1111, 0.125, 0.1429, 0.1667, 0.2, 0.25, 0.333, 0.5]
+let WIN_PCTS   = [0.1, 0.12, 0.22, 0.26, 0.4, 0.5]
+let DARK = [0.10, 0.10, 0.12]
+let WIN  = [0.65, 0.82, 0.95]
+
+makeGroup(skyline)
+useGroup(skyline)
+
+// Ground and plaza.
+plot   = obj(box,   0, 0,   0, 200, 200, 1)
+plaza  = obj(box,  60, 1,  60,  80,  80, 1)
+stepN  = obj(box,  60, 1,  56,  80,   4, 2)
+stepS  = obj(box,  60, 1, 140,  80,   4, 2)
+stepW  = obj(box,  56, 1,  60,   4,  80, 2)
+stepE  = obj(box, 140, 1,  60,   4,  80, 2)
+
+// Central tiered skyscraper, centerline at (100, 100).
+podium    = obj(box,  76,  2,  76, 48, 48, 12)   // brick podium, no grammar
+tier2     = obj(box,  80, 14,  80, 40, 40, 32)   // grammar
+tier3     = obj(box,  84, 46,  84, 32, 32, 28)   // grammar
+tier4     = obj(box,  88, 74,  88, 24, 24, 20)   // grammar
+spire     = obj(box,  98, 94,  98,  4,  4, 16)   // metal needle
+spireTop  = obj(box,  99,110,  99,  2,  2,  6)   // tip
+
+// Four cantilevered balconies on tier2. Each is a thin deck plus
+// three glass-parapet rails on the outer edges. The side facing the
+// tower has no rail (that's the doorway side).
+// North balcony
+nDeck      = obj(box,  92, 26,  72, 16,   12,   1)
+nRailOuter = obj(box,  92, 27,  72, 16,    0.3, 1.5)
+nRailW     = obj(box,  92, 27,  72,  0.3, 12,   1.5)
+nRailE     = obj(box, 107.7,27,  72,  0.3, 12,   1.5)
+// South balcony
+sDeck      = obj(box,  92, 26, 116, 16,   12,   1)
+sRailOuter = obj(box,  92, 27, 127.7, 16,  0.3, 1.5)
+sRailW     = obj(box,  92, 27, 116,  0.3, 12,   1.5)
+sRailE     = obj(box, 107.7,27, 116,  0.3, 12,   1.5)
+// West balcony
+wDeck      = obj(box,  72, 26,  92, 12,   16,   1)
+wRailOuter = obj(box,  72, 27,  92,  0.3, 16,   1.5)
+wRailN     = obj(box,  72, 27,  92, 12,    0.3, 1.5)
+wRailS     = obj(box,  72, 27, 107.7,12,    0.3, 1.5)
+// East balcony
+eDeck      = obj(box, 116, 26,  92, 12,   16,   1)
+eRailOuter = obj(box, 127.7,27,  92,  0.3, 16,   1.5)
+eRailN     = obj(box, 116, 27,  92, 12,    0.3, 1.5)
+eRailS     = obj(box, 116, 27, 107.7,12,    0.3, 1.5)
+
+// Northwest tower: stone base, grammar mid, dark cap.
+nwBase  = obj(box,  16,  1,  16, 28, 28,  8)
+nwTower = obj(box,  18,  9,  18, 24, 24, 50)   // grammar
+nwCap   = obj(box,  22, 59,  22, 16, 16,  4)
+
+// Northeast tower: panel base, slim glass tower.
+neBase  = obj(box, 156,  1,  16, 28, 28,  6)
+neTower = obj(box, 160,  7,  20, 20, 20, 70)   // grammar
+neCap   = obj(box, 164, 77,  24, 12, 12,  6)
+
+// Southwest tower: stucco mid-rise with hip-roof crown.
+swBase  = obj(box,  16,  1, 156, 28, 28,  8)
+swTower = obj(box,  20,  9, 160, 20, 20, 36)   // grammar
+swRoof  = obj(hip,  20, 45, 160, 20, 20,  8)
+
+// Southeast tower: panel-clad office block.
+seBase  = obj(box, 156,  1, 156, 28, 28,  8)
+seTower = obj(box, 160,  9, 160, 20, 20, 28)   // grammar
+seCap   = obj(box, 162, 37, 162, 16, 16,  4)
+
+// Plaza furniture.
+lamp1 = obj(box,  64, 2,  64, 1, 1, 6)
+lamp2 = obj(box, 135, 2,  64, 1, 1, 6)
+lamp3 = obj(box,  64, 2, 135, 1, 1, 6)
+lamp4 = obj(box, 135, 2, 135, 1, 1, 6)
+plant1 = obj(box,  72, 2,  72, 4, 4, 2)
+plant2 = obj(box, 124, 2,  72, 4, 4, 2)
+plant3 = obj(box,  72, 2, 124, 4, 4, 2)
+plant4 = obj(box, 124, 2, 124, 4, 4, 2)
+
+let parts = [
+    plot, plaza, stepN, stepS, stepW, stepE,
+    podium, tier2, tier3, tier4, spire, spireTop,
+    nDeck, nRailOuter, nRailW, nRailE,
+    sDeck, sRailOuter, sRailW, sRailE,
+    wDeck, wRailOuter, wRailN, wRailS,
+    eDeck, eRailOuter, eRailN, eRailS,
+    nwBase, nwTower, nwCap,
+    neBase, neTower, neCap,
+    swBase, swTower, swRoof,
+    seBase, seTower, seCap,
+    lamp1, lamp2, lamp3, lamp4,
+    plant1, plant2, plant3, plant4
+]
+for p in parts { skyline.insert(p) }
+
+// Shape grammar: alternating window strips.
+rule Face         { split(Y, FLOOR_PCTS) { Floor* } }
+rule Floor        { split(faceAxis(), ROOM_PCTS) { Room*(idx) } }
+rule Room(r)      { if r % 2 == 0 { color(DARK) } else { WindowedRoom() } }
+rule WindowedRoom { split(Y, WIN_PCTS) { Strip*(idx) } }
+rule Strip(k)     { if k % 2 == 0 { color(DARK) } else { color(WIN) } }
+
+let windowedBlocks = [tier2, tier3, tier4, nwTower, neTower, swTower, seTower]
+for blk in windowedBlocks { Face(blk, front, x)  Face(blk, back, x)  Face(blk, left, z)  Face(blk, right, z) }
+
+// Default tops and bottoms across all blocks.
+setColor(skyline, null, top,    0.18, 0.18, 0.20)
+setColor(skyline, null, bottom, 0.05, 0.05, 0.05)
+
+// Ground textures.
+for f in [top, bottom, front, back, left, right] { setTexture(skyline, plot, f, wall_concrete) }
+let plazaParts = [plaza, stepN, stepS, stepW, stepE]
+for pp in plazaParts { for f in [top, bottom, front, back, left, right] { setTexture(skyline, pp, f, wall_stone) } }
+
+// Central skyscraper non-grammar pieces.
+for f in [front, back, left, right] { setTexture(skyline, podium, f, wall_brick_red) }
+setColor(skyline, podium, top,    0.32, 0.16, 0.12)
+setColor(skyline, podium, bottom, 0.18, 0.10, 0.08)
+for f in [top, bottom, front, back, left, right] { setTexture(skyline, spire,    f, wall_metal) }
+for f in [top, bottom, front, back, left, right] { setTexture(skyline, spireTop, f, wall_metal) }
+
+// Balconies: concrete decks, glass-blue parapets with metal cap.
+let balDecks = [nDeck, sDeck, wDeck, eDeck]
+for d in balDecks {
+    setTexture(skyline, d, top, wall_concrete)
+    for f in [bottom, front, back, left, right] { setColor(skyline, d, f, 0.20, 0.20, 0.22) }
+}
+let balRails = [nRailOuter, nRailW, nRailE,
+                sRailOuter, sRailW, sRailE,
+                wRailOuter, wRailN, wRailS,
+                eRailOuter, eRailN, eRailS]
+for r in balRails {
+    setColor(skyline, r, top,    0.30, 0.30, 0.35)
+    setColor(skyline, r, bottom, 0.20, 0.20, 0.25)
+    for f in [front, back, left, right] { setColor(skyline, r, f, 0.60, 0.78, 0.92) }
+}
+
+// Corner tower bases and caps.
+for f in [top, bottom, front, back, left, right] { setTexture(skyline, nwBase, f, wall_stone) }
+for f in [top, bottom, front, back, left, right] { setTexture(skyline, nwCap,  f, wall_panel_dark) }
+for f in [top, bottom, front, back, left, right] { setTexture(skyline, neBase, f, wall_panel_blue) }
+for f in [top, bottom, front, back, left, right] { setTexture(skyline, neCap,  f, wall_metal) }
+for f in [top, bottom, front, back, left, right] { setTexture(skyline, swBase, f, wall_stucco) }
+for f in [bottom, eaveFront, eaveBack, hipLeft, hipRight] { setTexture(skyline, swRoof, f, wall_panel_dark) }
+for f in [top, bottom, front, back, left, right] { setTexture(skyline, seBase, f, wall_panel_gray) }
+for f in [top, bottom, front, back, left, right] { setTexture(skyline, seCap,  f, wall_panel_dark) }
+
+// Lamp posts: dark metal columns.
+let lamps = [lamp1, lamp2, lamp3, lamp4]
+for L in lamps { for f in [top, bottom, front, back, left, right] { setColor(skyline, L, f, 0.12, 0.12, 0.15) } }
+
+// Planters: grass top, dirt sides.
+let plants = [plant1, plant2, plant3, plant4]
+for pl in plants {
+    setTexture(skyline, pl, top, wall_grass)
+    for f in [bottom, front, back, left, right] { setColor(skyline, pl, f, 0.28, 0.20, 0.14) }
+}

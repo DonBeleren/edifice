@@ -1,0 +1,54 @@
+// searsTower_textured. Same 9-block bundled-tubes geometry as
+// searsTower_no_texture, rendered through the texture pipeline rather
+// than the windowed-strip shape grammar. Each tower block uses a
+// window-grid texture on its sides (so the windows live in the
+// texture, not in grammar splits) and a dark panel on top and bottom.
+// Antennas are metal. The 120x120 plaza is concrete. Compare against
+// the no_texture variant to see grammar-windows vs texture-windows.
+
+makeGroup(tower)
+useGroup(tower)
+ground = obj(box, 0, 0, 0, 120, 120, 1)
+a = obj(box, 50, 1, 50, 5, 5, 61)   b = obj(box, 55, 1, 50, 5, 5, 83)   c = obj(box, 60, 1, 50, 5, 5, 46)
+d = obj(box, 50, 1, 55, 5, 5, 83)   e = obj(box, 55, 1, 55, 5, 5, 101)  f = obj(box, 60, 1, 55, 5, 5, 83)
+g = obj(box, 50, 1, 60, 5, 5, 46)   h = obj(box, 55, 1, 60, 5, 5, 101)  i = obj(box, 60, 1, 60, 5, 5, 61)
+antenna   = obj(box, 56, 102, 55, 3, 2, 4)
+antennaa  = obj(box, 57, 106, 55, 1, 1, 6)
+antennab  = obj(box, 56, 102, 63, 3, 2, 4)
+antennabb = obj(box, 57, 106, 63, 1, 1, 6)
+let parts = [ground, a, b, c, d, e, f, g, h, i, antenna, antennaa, antennab, antennabb]
+for p in parts { tower.insert(p) }
+
+// Defaults.
+setColor(tower, null, top,    0.18, 0.18, 0.20)
+setColor(tower, null, bottom, 0.05, 0.05, 0.05)
+
+// Plaza: concrete.
+for f in [top, bottom, front, back, left, right] { setTexture(tower, ground, f, wall_concrete) }
+
+// Tower blocks: window grid on the four sides, dark panel on caps.
+// Grid density varies per tube. The tallest blocks (e, h) get the
+// densest grid, medium (b, d, f) and short (a, c, g, i) get
+// progressively looser grids. The planar UV projection tiles the
+// pattern across each face.
+let tubes = [a, b, c, d, e, f, g, h, i]
+for t in tubes {
+    setTexture(tower, t, top,    wall_panel_dark)
+    setTexture(tower, t, bottom, wall_panel_dark)
+}
+
+// Tallest tubes: densest window grid.
+for f in [front, back, left, right] { setTexture(tower, e, f, window_grid_4x2) }
+for f in [front, back, left, right] { setTexture(tower, h, f, window_grid_4x2) }
+
+// Medium tubes: 3x3 grid.
+let tubesMid = [b, d, f]
+for t in tubesMid { for f in [front, back, left, right] { setTexture(tower, t, f, window_grid_3x3) } }
+
+// Short tubes: 2x2 grid.
+let tubesShort = [a, c, g, i]
+for t in tubesShort { for f in [front, back, left, right] { setTexture(tower, t, f, window_grid_2x2) } }
+
+// Antennas: metal.
+let ants = [antenna, antennaa, antennab, antennabb]
+for ant in ants { for f in [top, bottom, front, back, left, right] { setTexture(tower, ant, f, wall_metal) } }

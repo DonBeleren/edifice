@@ -1,0 +1,154 @@
+// Edifice DSL — for-loop version of the 36-combo facade.
+// Replaces the 69k-line generator output. Loops are evaluated by the C++
+// interpreter (see base_qt/src/Interpreter.cpp); the underlying Building::*
+// calls are identical to before.
+
+let FLOOR_PCTS = [0.05, 0.052, 0.0555, 0.0588, 0.0625, 0.0666,
+                  0.0714, 0.0769, 0.083, 0.091, 0.1, 0.111,
+                  0.125, 0.143, 0.1666, 0.2, 0.25, 0.333, 0.5]
+let ROOM_PCTS  = [0.0833, 0.0909, 0.1, 0.1111, 0.125, 0.1429,
+                  0.1667, 0.2, 0.25, 0.333, 0.5]
+let WIN_PCTS   = [0.1, 0.12, 0.22, 0.26, 0.4, 0.5]
+
+let WINDOWED_ROOMS = [2, 4, 6, 8, 10, 12]
+let PLAIN_ROOMS    = [1, 3, 5, 7, 9, 11]
+
+let DARK   = [0.15, 0.15, 0.15]
+let WINDOW = [0.68, 0.85, 0.92]
+
+let BLOCKS    = [a, b, c, d, e, f, g, h, i]
+let FACES     = [front, back, left, right]
+let FACE_KEYS = [F, B, L, R]
+let FACE_AXES = [x, x, z, z]   // X-axis room split for front/back; Z for left/right
+
+// ---- Block geometry ----------------------------------------------------
+makeGroup(tower)
+
+ground    = obj(box, 0,  0,   0,  120, 120, 1)
+a         = obj(box, 50, 1,   50,   5,   5,  61)
+b         = obj(box, 55, 1,   50,   5,   5,  83)
+c         = obj(box, 60, 1,   50,   5,   5,  46)
+d         = obj(box, 50, 1,   55,   5,   5,  83)
+e         = obj(box, 55, 1,   55,   5,   5, 101)
+f         = obj(box, 60, 1,   55,   5,   5,  83)
+g         = obj(box, 50, 1,   60,   5,   5,  46)
+h         = obj(box, 55, 1,   60,   5,   5, 101)
+i         = obj(box, 60, 1,   60,   5,   5,  61)
+antenna   = obj(box, 56, 102, 55,   3,   2,   4)
+antennaa  = obj(box, 57, 106, 55,   1,   1,   6)
+antennab  = obj(box, 56, 102, 63,   3,   2,   4)
+antennabb = obj(box, 57, 106, 63,   1,   1,   6)
+
+tower.insert(ground)
+tower.insert(a)
+tower.insert(b)
+tower.insert(c)
+tower.insert(d)
+tower.insert(e)
+tower.insert(f)
+tower.insert(g)
+tower.insert(h)
+tower.insert(i)
+tower.insert(antenna)
+tower.insert(antennaa)
+tower.insert(antennab)
+tower.insert(antennabb)
+
+// ---- Splits: floor → room → window for every (block, side) combo --------
+for bi in 0..9 {
+    let block = BLOCKS[bi]
+    for fi in 0..4 {
+        let face = FACES[fi]
+        let key  = FACE_KEYS[fi]
+        let axis = FACE_AXES[fi]
+
+        // Floor chain: lop bottom slab off "face" 18 times, then split the
+        // top remainder 50/50 into f19 / f20.
+        for i in 0..18 {
+            let next = format("%s%sf%02d", block, key, i + 1)
+            (next, face) = surfaceSplit(tower, block, face, Y, FLOOR_PCTS[i])
+        }
+        let f19 = format("%s%sf19", block, key)
+        let f20 = format("%s%sf20", block, key)
+        (f19, f20) = surfaceSplit(tower, block, face, Y, FLOOR_PCTS[18])
+
+        // For each floor: split into 12 rooms, then window strips for the
+        // 6 windowed rooms.
+        for n in 1..21 {
+            let floor = format("%s%sf%02d", block, key, n)
+            for j in 0..10 {
+                let room = format("%s%sf%02dr%d", block, key, n, j + 1)
+                (room, floor) = surfaceSplit(tower, block, floor, axis, ROOM_PCTS[j])
+            }
+            let r11 = format("%s%sf%02dr11", block, key, n)
+            let r12 = format("%s%sf%02dr12", block, key, n)
+            (r11, r12) = surfaceSplit(tower, block, floor, axis, ROOM_PCTS[10])
+
+            for ri in 0..6 {
+                let room = WINDOWED_ROOMS[ri]
+                let roomName = format("%s%sf%02dr%d", block, key, n, room)
+                for k in 0..5 {
+                    let strip = format("%s%sf%02dr%dw%d", block, key, n, room, k + 1)
+                    (strip, roomName) = surfaceSplit(tower, block, roomName, Y, WIN_PCTS[k])
+                }
+                let w6 = format("%s%sf%02dr%dw6", block, key, n, room)
+                let w7 = format("%s%sf%02dr%dw7", block, key, n, room)
+                (w6, w7) = surfaceSplit(tower, block, roomName, Y, WIN_PCTS[5])
+            }
+        }
+    }
+}
+
+// ---- Colors: dark walls, alternating dark/window strips -----------------
+for bi in 0..9 {
+    let block = BLOCKS[bi]
+    for fi in 0..4 {
+        let key = FACE_KEYS[fi]
+        for n in 1..21 {
+            for pi in 0..6 {
+                let room = PLAIN_ROOMS[pi]
+                let name = format("%s%sf%02dr%d", block, key, n, room)
+                setColor(tower, block, name, DARK[0], DARK[1], DARK[2])
+            }
+            for ri in 0..6 {
+                let room = WINDOWED_ROOMS[ri]
+                for k in 1..8 {
+                    let strip = format("%s%sf%02dr%dw%d", block, key, n, room, k)
+                    if k % 2 == 0 {
+                        setColor(tower, block, strip, WINDOW[0], WINDOW[1], WINDOW[2])
+                    } else {
+                        setColor(tower, block, strip, DARK[0], DARK[1], DARK[2])
+                    }
+                }
+            }
+        }
+    }
+}
+
+// ---- Tower base color (faces NOT touched by the per-block splits) -------
+setColor(tower, null, front,  0.1, 0.1, 0.1)
+setColor(tower, null, back,   0.1, 0.1, 0.1)
+setColor(tower, null, left,   0.1, 0.1, 0.1)
+setColor(tower, null, right,  0.1, 0.1, 0.1)
+setColor(tower, null, top,    0.4, 0.4, 0.4)
+setColor(tower, null, bottom, 0.1, 0.1, 0.1)
+
+// ---- Ground -------------------------------------------------------------
+setColor(tower, ground, top,    0.8, 0.8, 0.8)
+setColor(tower, ground, bottom, 0.8, 0.8, 0.8)
+setColor(tower, ground, front,  1.0, 1.0, 1.0)
+setColor(tower, ground, back,   1.0, 1.0, 1.0)
+setColor(tower, ground, left,   1.0, 1.0, 1.0)
+setColor(tower, ground, right,  1.0, 1.0, 1.0)
+
+// ---- Antennas (uniform light gray on every face) -----------------------
+let ANTENNAS = [antenna, antennaa, antennab, antennabb]
+for ai in 0..4 {
+    let ant = ANTENNAS[ai]
+    setColor(tower, ant, top,    0.95, 0.95, 0.95)
+    setColor(tower, ant, bottom, 0.95, 0.95, 0.95)
+    setColor(tower, ant, left,   0.95, 0.95, 0.95)
+    setColor(tower, ant, right,  0.95, 0.95, 0.95)
+    setColor(tower, ant, front,  0.95, 0.95, 0.95)
+    setColor(tower, ant, back,   0.95, 0.95, 0.95)
+}

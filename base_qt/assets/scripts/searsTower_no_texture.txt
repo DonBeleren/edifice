@@ -1,0 +1,33 @@
+// Edifice DSL - shape-grammar form. Rules act on an implicit "current shape"
+// set by useGroup() and the top-level rule call.
+
+let FLOOR_PCTS = [0.05, 0.052, 0.0555, 0.0588, 0.0625, 0.0666, 0.0714, 0.0769, 0.083, 0.091, 0.1, 0.111, 0.125, 0.143, 0.1666, 0.2, 0.25, 0.333, 0.5]
+let ROOM_PCTS  = [0.0833, 0.0909, 0.1, 0.1111, 0.125, 0.1429, 0.1667, 0.2, 0.25, 0.333, 0.5]
+let WIN_PCTS   = [0.1, 0.12, 0.22, 0.26, 0.4, 0.5]
+let DARK = [0.15, 0.15, 0.15]
+let WIN  = [0.68, 0.85, 0.92]
+
+makeGroup(tower)
+useGroup(tower)
+ground = obj(box, 0, 0, 0, 120, 120, 1)
+a = obj(box, 50, 1, 50, 5, 5, 61)   b = obj(box, 55, 1, 50, 5, 5, 83)   c = obj(box, 60, 1, 50, 5, 5, 46)
+d = obj(box, 50, 1, 55, 5, 5, 83)   e = obj(box, 55, 1, 55, 5, 5, 101)  f = obj(box, 60, 1, 55, 5, 5, 83)
+g = obj(box, 50, 1, 60, 5, 5, 46)   h = obj(box, 55, 1, 60, 5, 5, 101)  i = obj(box, 60, 1, 60, 5, 5, 61)
+antenna = obj(box, 56, 102, 55, 3, 2, 4)   antennaa = obj(box, 57, 106, 55, 1, 1, 6)   antennab = obj(box, 56, 102, 63, 3, 2, 4)   antennabb = obj(box, 57, 106, 63, 1, 1, 6)
+let parts = [ground, a, b, c, d, e, f, g, h, i, antenna, antennaa, antennab, antennabb]
+for p in parts { tower.insert(p) }
+
+rule Face         { split(Y, FLOOR_PCTS) { Floor* } }
+rule Floor        { split(faceAxis(), ROOM_PCTS) { Room*(idx) } }
+rule Room(r)      { if r % 2 == 0 { color(DARK) } else { WindowedRoom() } }
+rule WindowedRoom { split(Y, WIN_PCTS) { Strip*(idx) } }
+rule Strip(k)     { if k % 2 == 0 { color(DARK) } else { color(WIN) } }
+
+let blocks = [a, b, c, d, e, f, g, h, i]
+for blk in blocks { Face(blk, front, x)  Face(blk, back, x)  Face(blk, left, z)  Face(blk, right, z) }
+
+setColor(tower, null, top, 0.4, 0.4, 0.4)
+for f in [front, back, left, right, bottom] { setColor(tower, null, f, 0.1, 0.1, 0.1) }
+for f in [top, bottom, front, back, left, right] { setColor(tower, ground, f, 1.0, 1.0, 1.0) }
+let ants = [antenna, antennaa, antennab, antennabb]
+for ant in ants { for f in [top, bottom, front, back, left, right] { setColor(tower, ant, f, 0.95, 0.95, 0.95) } }

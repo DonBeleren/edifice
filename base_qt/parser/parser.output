@@ -1,0 +1,1926 @@
+State 32 conflicts: 1 shift/reduce
+
+
+Grammar
+
+    0 $accept: program $end
+
+    1 program: stmt_list
+
+    2 stmt_list: %empty
+    3          | stmt_list stmt
+
+    4 stmt: let_stmt
+    5     | tuple_assign_stmt
+    6     | assign_stmt
+    7     | for_stmt
+    8     | if_stmt
+    9     | fn_stmt
+   10     | rule_stmt
+   11     | split_stmt
+   12     | call_stmt
+   13     | block
+
+   14 let_stmt: LET IDENT ASSIGN expr
+
+   15 assign_stmt: IDENT ASSIGN expr
+
+   16 tuple_assign_stmt: LPAREN tuple_lhs RPAREN ASSIGN call_expr
+
+   17 tuple_lhs: expr
+   18          | tuple_lhs COMMA expr
+
+   19 call_stmt: call_expr
+
+   20 call_expr: IDENT LPAREN arg_list_opt RPAREN
+   21          | IDENT DOT IDENT LPAREN arg_list_opt RPAREN
+
+   22 arg_list_opt: %empty
+   23             | arg_list
+
+   24 arg_list: expr
+   25         | arg_list COMMA expr
+
+   26 for_stmt: FOR IDENT IN expr block
+
+   27 if_stmt: IF expr block else_part
+
+   28 fn_stmt: FN IDENT LPAREN param_list_opt RPAREN block
+
+   29 rule_stmt: RULE IDENT block
+   30          | RULE IDENT LPAREN param_list_opt RPAREN block
+
+   31 split_stmt: SPLIT LPAREN expr COMMA expr RPAREN LBRACE IDENT STAR RBRACE
+   32           | SPLIT LPAREN expr COMMA expr RPAREN LBRACE IDENT STAR LPAREN IDENT RPAREN RBRACE
+
+   33 param_list_opt: %empty
+   34               | param_list
+
+   35 param_list: IDENT
+   36           | param_list COMMA IDENT
+
+   37 else_part: %empty
+   38          | ELSE block
+   39          | ELSE if_stmt
+
+   40 block: LBRACE stmt_list RBRACE
+
+   41 expr: or_expr
+
+   42 or_expr: and_expr
+   43        | or_expr OR and_expr
+
+   44 and_expr: cmp_expr
+   45         | and_expr AND cmp_expr
+
+   46 cmp_expr: range_expr
+   47         | cmp_expr LT range_expr
+   48         | cmp_expr GT range_expr
+   49         | cmp_expr LE range_expr
+   50         | cmp_expr GE range_expr
+   51         | cmp_expr EQ range_expr
+   52         | cmp_expr NE range_expr
+
+   53 range_expr: add_expr
+   54           | add_expr RANGE add_expr
+
+   55 add_expr: mul_expr
+   56         | add_expr PLUS mul_expr
+   57         | add_expr MINUS mul_expr
+
+   58 mul_expr: unary
+   59         | mul_expr STAR unary
+   60         | mul_expr SLASH unary
+   61         | mul_expr PERCENT unary
+
+   62 unary: primary
+   63      | MINUS unary
+   64      | NOT unary
+
+   65 primary: INT
+   66        | FLOAT
+   67        | STRING_LITERAL
+   68        | IDENT
+   69        | LBRACKET arg_list_opt RBRACKET
+   70        | primary LBRACKET expr RBRACKET
+   71        | call_expr
+   72        | LPAREN expr RPAREN
+
+
+Terminals, with rules where they appear
+
+    $end (0) 0
+    error (256)
+    INT <ival> (258) 65
+    FLOAT <dval> (259) 66
+    IDENT <sval> (260) 14 15 20 21 26 28 29 30 31 32 35 36 68
+    STRING_LITERAL <sval> (261) 67
+    LET (262) 14
+    FOR (263) 26
+    IN (264) 26
+    IF (265) 27
+    ELSE (266) 38 39
+    FN (267) 28
+    RULE (268) 29 30
+    SPLIT (269) 31 32
+    LBRACE (270) 31 32 40
+    RBRACE (271) 31 32 40
+    LBRACKET (272) 69 70
+    RBRACKET (273) 69 70
+    LPAREN (274) 16 20 21 28 30 31 32 72
+    RPAREN (275) 16 20 21 28 30 31 32 72
+    COMMA (276) 18 25 31 32 36
+    DOT (277) 21
+    ASSIGN (278) 14 15 16
+    RANGE (279) 54
+    PLUS (280) 56
+    MINUS (281) 57 63
+    STAR (282) 31 32 59
+    SLASH (283) 60
+    PERCENT (284) 61
+    LT (285) 47
+    GT (286) 48
+    LE (287) 49
+    GE (288) 50
+    EQ (289) 51
+    NE (290) 52
+    AND (291) 45
+    OR (292) 43
+    NOT (293) 64
+
+
+Nonterminals, with rules where they appear
+
+    $accept (39)
+        on left: 0
+    program <block> (40)
+        on left: 1
+        on right: 0
+    stmt_list <stmtList> (41)
+        on left: 2 3
+        on right: 1 3 40
+    stmt <stmt> (42)
+        on left: 4 5 6 7 8 9 10 11 12 13
+        on right: 3
+    let_stmt <stmt> (43)
+        on left: 14
+        on right: 4
+    assign_stmt <stmt> (44)
+        on left: 15
+        on right: 6
+    tuple_assign_stmt <stmt> (45)
+        on left: 16
+        on right: 5
+    tuple_lhs <exprList> (46)
+        on left: 17 18
+        on right: 16 18
+    call_stmt <stmt> (47)
+        on left: 19
+        on right: 12
+    call_expr <call> (48)
+        on left: 20 21
+        on right: 16 19 71
+    arg_list_opt <exprList> (49)
+        on left: 22 23
+        on right: 20 21 69
+    arg_list <exprList> (50)
+        on left: 24 25
+        on right: 23 25
+    for_stmt <stmt> (51)
+        on left: 26
+        on right: 7
+    if_stmt <stmt> (52)
+        on left: 27
+        on right: 8 39
+    fn_stmt <stmt> (53)
+        on left: 28
+        on right: 9
+    rule_stmt <stmt> (54)
+        on left: 29 30
+        on right: 10
+    split_stmt <stmt> (55)
+        on left: 31 32
+        on right: 11
+    param_list_opt <strList> (56)
+        on left: 33 34
+        on right: 28 30
+    param_list <strList> (57)
+        on left: 35 36
+        on right: 34 36
+    else_part <stmt> (58)
+        on left: 37 38 39
+        on right: 27
+    block <block> (59)
+        on left: 40
+        on right: 13 26 27 28 29 30 38
+    expr <expr> (60)
+        on left: 41
+        on right: 14 15 17 18 24 25 26 27 31 32 70 72
+    or_expr <expr> (61)
+        on left: 42 43
+        on right: 41 43
+    and_expr <expr> (62)
+        on left: 44 45
+        on right: 42 43 45
+    cmp_expr <expr> (63)
+        on left: 46 47 48 49 50 51 52
+        on right: 44 45 47 48 49 50 51 52
+    range_expr <expr> (64)
+        on left: 53 54
+        on right: 46 47 48 49 50 51 52
+    add_expr <expr> (65)
+        on left: 55 56 57
+        on right: 53 54 56 57
+    mul_expr <expr> (66)
+        on left: 58 59 60 61
+        on right: 55 56 57 59 60 61
+    unary <expr> (67)
+        on left: 62 63 64
+        on right: 58 59 60 61 63 64
+    primary <expr> (68)
+        on left: 65 66 67 68 69 70 71 72
+        on right: 62 70
+
+
+State 0
+
+    0 $accept: . program $end
+
+    $default  reduce using rule 2 (stmt_list)
+
+    program    go to state 1
+    stmt_list  go to state 2
+
+
+State 1
+
+    0 $accept: program . $end
+
+    $end  shift, and go to state 3
+
+
+State 2
+
+    1 program: stmt_list .
+    3 stmt_list: stmt_list . stmt
+
+    IDENT   shift, and go to state 4
+    LET     shift, and go to state 5
+    FOR     shift, and go to state 6
+    IF      shift, and go to state 7
+    FN      shift, and go to state 8
+    RULE    shift, and go to state 9
+    SPLIT   shift, and go to state 10
+    LBRACE  shift, and go to state 11
+    LPAREN  shift, and go to state 12
+
+    $default  reduce using rule 1 (program)
+
+    stmt               go to state 13
+    let_stmt           go to state 14
+    assign_stmt        go to state 15
+    tuple_assign_stmt  go to state 16
+    call_stmt          go to state 17
+    call_expr          go to state 18
+    for_stmt           go to state 19
+    if_stmt            go to state 20
+    fn_stmt            go to state 21
+    rule_stmt          go to state 22
+    split_stmt         go to state 23
+    block              go to state 24
+
+
+State 3
+
+    0 $accept: program $end .
+
+    $default  accept
+
+
+State 4
+
+   15 assign_stmt: IDENT . ASSIGN expr
+   20 call_expr: IDENT . LPAREN arg_list_opt RPAREN
+   21          | IDENT . DOT IDENT LPAREN arg_list_opt RPAREN
+
+    LPAREN  shift, and go to state 25
+    DOT     shift, and go to state 26
+    ASSIGN  shift, and go to state 27
+
+
+State 5
+
+   14 let_stmt: LET . IDENT ASSIGN expr
+
+    IDENT  shift, and go to state 28
+
+
+State 6
+
+   26 for_stmt: FOR . IDENT IN expr block
+
+    IDENT  shift, and go to state 29
+
+
+State 7
+
+   27 if_stmt: IF . expr block else_part
+
+    INT             shift, and go to state 30
+    FLOAT           shift, and go to state 31
+    IDENT           shift, and go to state 32
+    STRING_LITERAL  shift, and go to state 33
+    LBRACKET        shift, and go to state 34
+    LPAREN          shift, and go to state 35
+    MINUS           shift, and go to state 36
+    NOT             shift, and go to state 37
+
+    call_expr   go to state 38
+    expr        go to state 39
+    or_expr     go to state 40
+    and_expr    go to state 41
+    cmp_expr    go to state 42
+    range_expr  go to state 43
+    add_expr    go to state 44
+    mul_expr    go to state 45
+    unary       go to state 46
+    primary     go to state 47
+
+
+State 8
+
+   28 fn_stmt: FN . IDENT LPAREN param_list_opt RPAREN block
+
+    IDENT  shift, and go to state 48
+
+
+State 9
+
+   29 rule_stmt: RULE . IDENT block
+   30          | RULE . IDENT LPAREN param_list_opt RPAREN block
+
+    IDENT  shift, and go to state 49
+
+
+State 10
+
+   31 split_stmt: SPLIT . LPAREN expr COMMA expr RPAREN LBRACE IDENT STAR RBRACE
+   32           | SPLIT . LPAREN expr COMMA expr RPAREN LBRACE IDENT STAR LPAREN IDENT RPAREN RBRACE
+
+    LPAREN  shift, and go to state 50
+
+
+State 11
+
+   40 block: LBRACE . stmt_list RBRACE
+
+    $default  reduce using rule 2 (stmt_list)
+
+    stmt_list  go to state 51
+
+
+State 12
+
+   16 tuple_assign_stmt: LPAREN . tuple_lhs RPAREN ASSIGN call_expr
+
+    INT             shift, and go to state 30
+    FLOAT           shift, and go to state 31
+    IDENT           shift, and go to state 32
+    STRING_LITERAL  shift, and go to state 33
+    LBRACKET        shift, and go to state 34
+    LPAREN          shift, and go to state 35
+    MINUS           shift, and go to state 36
+    NOT             shift, and go to state 37
+
+    tuple_lhs   go to state 52
+    call_expr   go to state 38
+    expr        go to state 53
+    or_expr     go to state 40
+    and_expr    go to state 41
+    cmp_expr    go to state 42
+    range_expr  go to state 43
+    add_expr    go to state 44
+    mul_expr    go to state 45
+    unary       go to state 46
+    primary     go to state 47
+
+
+State 13
+
+    3 stmt_list: stmt_list stmt .
+
+    $default  reduce using rule 3 (stmt_list)
+
+
+State 14
+
+    4 stmt: let_stmt .
+
+    $default  reduce using rule 4 (stmt)
+
+
+State 15
+
+    6 stmt: assign_stmt .
+
+    $default  reduce using rule 6 (stmt)
+
+
+State 16
+
+    5 stmt: tuple_assign_stmt .
+
+    $default  reduce using rule 5 (stmt)
+
+
+State 17
+
+   12 stmt: call_stmt .
+
+    $default  reduce using rule 12 (stmt)
+
+
+State 18
+
+   19 call_stmt: call_expr .
+
+    $default  reduce using rule 19 (call_stmt)
+
+
+State 19
+
+    7 stmt: for_stmt .
+
+    $default  reduce using rule 7 (stmt)
+
+
+State 20
+
+    8 stmt: if_stmt .
+
+    $default  reduce using rule 8 (stmt)
+
+
+State 21
+
+    9 stmt: fn_stmt .
+
+    $default  reduce using rule 9 (stmt)
+
+
+State 22
+
+   10 stmt: rule_stmt .
+
+    $default  reduce using rule 10 (stmt)
+
+
+State 23
+
+   11 stmt: split_stmt .
+
+    $default  reduce using rule 11 (stmt)
+
+
+State 24
+
+   13 stmt: block .
+
+    $default  reduce using rule 13 (stmt)
+
+
+State 25
+
+   20 call_expr: IDENT LPAREN . arg_list_opt RPAREN
+
+    INT             shift, and go to state 30
+    FLOAT           shift, and go to state 31
+    IDENT           shift, and go to state 32
+    STRING_LITERAL  shift, and go to state 33
+    LBRACKET        shift, and go to state 34
+    LPAREN          shift, and go to state 35
+    MINUS           shift, and go to state 36
+    NOT             shift, and go to state 37
+
+    $default  reduce using rule 22 (arg_list_opt)
+
+    call_expr     go to state 38
+    arg_list_opt  go to state 54
+    arg_list      go to state 55
+    expr          go to state 56
+    or_expr       go to state 40
+    and_expr      go to state 41
+    cmp_expr      go to state 42
+    range_expr    go to state 43
+    add_expr      go to state 44
+    mul_expr      go to state 45
+    unary         go to state 46
+    primary       go to state 47
+
+
+State 26
+
+   21 call_expr: IDENT DOT . IDENT LPAREN arg_list_opt RPAREN
+
+    IDENT  shift, and go to state 57
+
+
+State 27
+
+   15 assign_stmt: IDENT ASSIGN . expr
+
+    INT             shift, and go to state 30
+    FLOAT           shift, and go to state 31
+    IDENT           shift, and go to state 32
+    STRING_LITERAL  shift, and go to state 33
+    LBRACKET        shift, and go to state 34
+    LPAREN          shift, and go to state 35
+    MINUS           shift, and go to state 36
+    NOT             shift, and go to state 37
+
+    call_expr   go to state 38
+    expr        go to state 58
+    or_expr     go to state 40
+    and_expr    go to state 41
+    cmp_expr    go to state 42
+    range_expr  go to state 43
+    add_expr    go to state 44
+    mul_expr    go to state 45
+    unary       go to state 46
+    primary     go to state 47
+
+
+State 28
+
+   14 let_stmt: LET IDENT . ASSIGN expr
+
+    ASSIGN  shift, and go to state 59
+
+
+State 29
+
+   26 for_stmt: FOR IDENT . IN expr block
+
+    IN  shift, and go to state 60
+
+
+State 30
+
+   65 primary: INT .
+
+    $default  reduce using rule 65 (primary)
+
+
+State 31
+
+   66 primary: FLOAT .
+
+    $default  reduce using rule 66 (primary)
+
+
+State 32
+
+   20 call_expr: IDENT . LPAREN arg_list_opt RPAREN
+   21          | IDENT . DOT IDENT LPAREN arg_list_opt RPAREN
+   68 primary: IDENT .
+
+    LPAREN  shift, and go to state 25
+    DOT     shift, and go to state 26
+
+    LPAREN    [reduce using rule 68 (primary)]
+    $default  reduce using rule 68 (primary)
+
+    shift/reduce conflict on token LPAREN:
+       68 primary: IDENT .
+       20 call_expr: IDENT . LPAREN arg_list_opt RPAREN
+      First example: IDENT . LPAREN expr
+      Shift derivation
+        stmt_list
+        `-> 3: IDENT stmt
+                     `-> 6: assign_stmt
+                            `-> 15: . arg_list
+                                      `-> 24: LPAREN expr
+      Second example: expr
+      Reduce derivation
+        stmt_list
+        `-> 3: expr stmt
+                    `-> 5: %empty
+
+
+
+State 33
+
+   67 primary: STRING_LITERAL .
+
+    $default  reduce using rule 67 (primary)
+
+
+State 34
+
+   69 primary: LBRACKET . arg_list_opt RBRACKET
+
+    INT             shift, and go to state 30
+    FLOAT           shift, and go to state 31
+    IDENT           shift, and go to state 32
+    STRING_LITERAL  shift, and go to state 33
+    LBRACKET        shift, and go to state 34
+    LPAREN          shift, and go to state 35
+    MINUS           shift, and go to state 36
+    NOT             shift, and go to state 37
+
+    $default  reduce using rule 22 (arg_list_opt)
+
+    call_expr     go to state 38
+    arg_list_opt  go to state 61
+    arg_list      go to state 55
+    expr          go to state 56
+    or_expr       go to state 40
+    and_expr      go to state 41
+    cmp_expr      go to state 42
+    range_expr    go to state 43
+    add_expr      go to state 44
+    mul_expr      go to state 45
+    unary         go to state 46
+    primary       go to state 47
+
+
+State 35
+
+   72 primary: LPAREN . expr RPAREN
+
+    INT             shift, and go to state 30
+    FLOAT           shift, and go to state 31
+    IDENT           shift, and go to state 32
+    STRING_LITERAL  shift, and go to state 33
+    LBRACKET        shift, and go to state 34
+    LPAREN          shift, and go to state 35
+    MINUS           shift, and go to state 36
+    NOT             shift, and go to state 37
+
+    call_expr   go to state 38
+    expr        go to state 62
+    or_expr     go to state 40
+    and_expr    go to state 41
+    cmp_expr    go to state 42
+    range_expr  go to state 43
+    add_expr    go to state 44
+    mul_expr    go to state 45
+    unary       go to state 46
+    primary     go to state 47
+
+
+State 36
+
+   63 unary: MINUS . unary
+
+    INT             shift, and go to state 30
+    FLOAT           shift, and go to state 31
+    IDENT           shift, and go to state 32
+    STRING_LITERAL  shift, and go to state 33
+    LBRACKET        shift, and go to state 34
+    LPAREN          shift, and go to state 35
+    MINUS           shift, and go to state 36
+    NOT             shift, and go to state 37
+
+    call_expr  go to state 38
+    unary      go to state 63
+    primary    go to state 47
+
+
+State 37
+
+   64 unary: NOT . unary
+
+    INT             shift, and go to state 30
+    FLOAT           shift, and go to state 31
+    IDENT           shift, and go to state 32
+    STRING_LITERAL  shift, and go to state 33
+    LBRACKET        shift, and go to state 34
+    LPAREN          shift, and go to state 35
+    MINUS           shift, and go to state 36
+    NOT             shift, and go to state 37
+
+    call_expr  go to state 38
+    unary      go to state 64
+    primary    go to state 47
+
+
+State 38
+
+   71 primary: call_expr .
+
+    $default  reduce using rule 71 (primary)
+
+
+State 39
+
+   27 if_stmt: IF expr . block else_part
+
+    LBRACE  shift, and go to state 11
+
+    block  go to state 65
+
+
+State 40
+
+   41 expr: or_expr .
+   43 or_expr: or_expr . OR and_expr
+
+    OR  shift, and go to state 66
+
+    $default  reduce using rule 41 (expr)
+
+
+State 41
+
+   42 or_expr: and_expr .
+   45 and_expr: and_expr . AND cmp_expr
+
+    AND  shift, and go to state 67
+
+    $default  reduce using rule 42 (or_expr)
+
+
+State 42
+
+   44 and_expr: cmp_expr .
+   47 cmp_expr: cmp_expr . LT range_expr
+   48         | cmp_expr . GT range_expr
+   49         | cmp_expr . LE range_expr
+   50         | cmp_expr . GE range_expr
+   51         | cmp_expr . EQ range_expr
+   52         | cmp_expr . NE range_expr
+
+    LT  shift, and go to state 68
+    GT  shift, and go to state 69
+    LE  shift, and go to state 70
+    GE  shift, and go to state 71
+    EQ  shift, and go to state 72
+    NE  shift, and go to state 73
+
+    $default  reduce using rule 44 (and_expr)
+
+
+State 43
+
+   46 cmp_expr: range_expr .
+
+    $default  reduce using rule 46 (cmp_expr)
+
+
+State 44
+
+   53 range_expr: add_expr .
+   54           | add_expr . RANGE add_expr
+   56 add_expr: add_expr . PLUS mul_expr
+   57         | add_expr . MINUS mul_expr
+
+    RANGE  shift, and go to state 74
+    PLUS   shift, and go to state 75
+    MINUS  shift, and go to state 76
+
+    $default  reduce using rule 53 (range_expr)
+
+
+State 45
+
+   55 add_expr: mul_expr .
+   59 mul_expr: mul_expr . STAR unary
+   60         | mul_expr . SLASH unary
+   61         | mul_expr . PERCENT unary
+
+    STAR     shift, and go to state 77
+    SLASH    shift, and go to state 78
+    PERCENT  shift, and go to state 79
+
+    $default  reduce using rule 55 (add_expr)
+
+
+State 46
+
+   58 mul_expr: unary .
+
+    $default  reduce using rule 58 (mul_expr)
+
+
+State 47
+
+   62 unary: primary .
+   70 primary: primary . LBRACKET expr RBRACKET
+
+    LBRACKET  shift, and go to state 80
+
+    $default  reduce using rule 62 (unary)
+
+
+State 48
+
+   28 fn_stmt: FN IDENT . LPAREN param_list_opt RPAREN block
+
+    LPAREN  shift, and go to state 81
+
+
+State 49
+
+   29 rule_stmt: RULE IDENT . block
+   30          | RULE IDENT . LPAREN param_list_opt RPAREN block
+
+    LBRACE  shift, and go to state 11
+    LPAREN  shift, and go to state 82
+
+    block  go to state 83
+
+
+State 50
+
+   31 split_stmt: SPLIT LPAREN . expr COMMA expr RPAREN LBRACE IDENT STAR RBRACE
+   32           | SPLIT LPAREN . expr COMMA expr RPAREN LBRACE IDENT STAR LPAREN IDENT RPAREN RBRACE
+
+    INT             shift, and go to state 30
+    FLOAT           shift, and go to state 31
+    IDENT           shift, and go to state 32
+    STRING_LITERAL  shift, and go to state 33
+    LBRACKET        shift, and go to state 34
+    LPAREN          shift, and go to state 35
+    MINUS           shift, and go to state 36
+    NOT             shift, and go to state 37
+
+    call_expr   go to state 38
+    expr        go to state 84
+    or_expr     go to state 40
+    and_expr    go to state 41
+    cmp_expr    go to state 42
+    range_expr  go to state 43
+    add_expr    go to state 44
+    mul_expr    go to state 45
+    unary       go to state 46
+    primary     go to state 47
+
+
+State 51
+
+    3 stmt_list: stmt_list . stmt
+   40 block: LBRACE stmt_list . RBRACE
+
+    IDENT   shift, and go to state 4
+    LET     shift, and go to state 5
+    FOR     shift, and go to state 6
+    IF      shift, and go to state 7
+    FN      shift, and go to state 8
+    RULE    shift, and go to state 9
+    SPLIT   shift, and go to state 10
+    LBRACE  shift, and go to state 11
+    RBRACE  shift, and go to state 85
+    LPAREN  shift, and go to state 12
+
+    stmt               go to state 13
+    let_stmt           go to state 14
+    assign_stmt        go to state 15
+    tuple_assign_stmt  go to state 16
+    call_stmt          go to state 17
+    call_expr          go to state 18
+    for_stmt           go to state 19
+    if_stmt            go to state 20
+    fn_stmt            go to state 21
+    rule_stmt          go to state 22
+    split_stmt         go to state 23
+    block              go to state 24
+
+
+State 52
+
+   16 tuple_assign_stmt: LPAREN tuple_lhs . RPAREN ASSIGN call_expr
+   18 tuple_lhs: tuple_lhs . COMMA expr
+
+    RPAREN  shift, and go to state 86
+    COMMA   shift, and go to state 87
+
+
+State 53
+
+   17 tuple_lhs: expr .
+
+    $default  reduce using rule 17 (tuple_lhs)
+
+
+State 54
+
+   20 call_expr: IDENT LPAREN arg_list_opt . RPAREN
+
+    RPAREN  shift, and go to state 88
+
+
+State 55
+
+   23 arg_list_opt: arg_list .
+   25 arg_list: arg_list . COMMA expr
+
+    COMMA  shift, and go to state 89
+
+    $default  reduce using rule 23 (arg_list_opt)
+
+
+State 56
+
+   24 arg_list: expr .
+
+    $default  reduce using rule 24 (arg_list)
+
+
+State 57
+
+   21 call_expr: IDENT DOT IDENT . LPAREN arg_list_opt RPAREN
+
+    LPAREN  shift, and go to state 90
+
+
+State 58
+
+   15 assign_stmt: IDENT ASSIGN expr .
+
+    $default  reduce using rule 15 (assign_stmt)
+
+
+State 59
+
+   14 let_stmt: LET IDENT ASSIGN . expr
+
+    INT             shift, and go to state 30
+    FLOAT           shift, and go to state 31
+    IDENT           shift, and go to state 32
+    STRING_LITERAL  shift, and go to state 33
+    LBRACKET        shift, and go to state 34
+    LPAREN          shift, and go to state 35
+    MINUS           shift, and go to state 36
+    NOT             shift, and go to state 37
+
+    call_expr   go to state 38
+    expr        go to state 91
+    or_expr     go to state 40
+    and_expr    go to state 41
+    cmp_expr    go to state 42
+    range_expr  go to state 43
+    add_expr    go to state 44
+    mul_expr    go to state 45
+    unary       go to state 46
+    primary     go to state 47
+
+
+State 60
+
+   26 for_stmt: FOR IDENT IN . expr block
+
+    INT             shift, and go to state 30
+    FLOAT           shift, and go to state 31
+    IDENT           shift, and go to state 32
+    STRING_LITERAL  shift, and go to state 33
+    LBRACKET        shift, and go to state 34
+    LPAREN          shift, and go to state 35
+    MINUS           shift, and go to state 36
+    NOT             shift, and go to state 37
+
+    call_expr   go to state 38
+    expr        go to state 92
+    or_expr     go to state 40
+    and_expr    go to state 41
+    cmp_expr    go to state 42
+    range_expr  go to state 43
+    add_expr    go to state 44
+    mul_expr    go to state 45
+    unary       go to state 46
+    primary     go to state 47
+
+
+State 61
+
+   69 primary: LBRACKET arg_list_opt . RBRACKET
+
+    RBRACKET  shift, and go to state 93
+
+
+State 62
+
+   72 primary: LPAREN expr . RPAREN
+
+    RPAREN  shift, and go to state 94
+
+
+State 63
+
+   63 unary: MINUS unary .
+
+    $default  reduce using rule 63 (unary)
+
+
+State 64
+
+   64 unary: NOT unary .
+
+    $default  reduce using rule 64 (unary)
+
+
+State 65
+
+   27 if_stmt: IF expr block . else_part
+
+    ELSE  shift, and go to state 95
+
+    $default  reduce using rule 37 (else_part)
+
+    else_part  go to state 96
+
+
+State 66
+
+   43 or_expr: or_expr OR . and_expr
+
+    INT             shift, and go to state 30
+    FLOAT           shift, and go to state 31
+    IDENT           shift, and go to state 32
+    STRING_LITERAL  shift, and go to state 33
+    LBRACKET        shift, and go to state 34
+    LPAREN          shift, and go to state 35
+    MINUS           shift, and go to state 36
+    NOT             shift, and go to state 37
+
+    call_expr   go to state 38
+    and_expr    go to state 97
+    cmp_expr    go to state 42
+    range_expr  go to state 43
+    add_expr    go to state 44
+    mul_expr    go to state 45
+    unary       go to state 46
+    primary     go to state 47
+
+
+State 67
+
+   45 and_expr: and_expr AND . cmp_expr
+
+    INT             shift, and go to state 30
+    FLOAT           shift, and go to state 31
+    IDENT           shift, and go to state 32
+    STRING_LITERAL  shift, and go to state 33
+    LBRACKET        shift, and go to state 34
+    LPAREN          shift, and go to state 35
+    MINUS           shift, and go to state 36
+    NOT             shift, and go to state 37
+
+    call_expr   go to state 38
+    cmp_expr    go to state 98
+    range_expr  go to state 43
+    add_expr    go to state 44
+    mul_expr    go to state 45
+    unary       go to state 46
+    primary     go to state 47
+
+
+State 68
+
+   47 cmp_expr: cmp_expr LT . range_expr
+
+    INT             shift, and go to state 30
+    FLOAT           shift, and go to state 31
+    IDENT           shift, and go to state 32
+    STRING_LITERAL  shift, and go to state 33
+    LBRACKET        shift, and go to state 34
+    LPAREN          shift, and go to state 35
+    MINUS           shift, and go to state 36
+    NOT             shift, and go to state 37
+
+    call_expr   go to state 38
+    range_expr  go to state 99
+    add_expr    go to state 44
+    mul_expr    go to state 45
+    unary       go to state 46
+    primary     go to state 47
+
+
+State 69
+
+   48 cmp_expr: cmp_expr GT . range_expr
+
+    INT             shift, and go to state 30
+    FLOAT           shift, and go to state 31
+    IDENT           shift, and go to state 32
+    STRING_LITERAL  shift, and go to state 33
+    LBRACKET        shift, and go to state 34
+    LPAREN          shift, and go to state 35
+    MINUS           shift, and go to state 36
+    NOT             shift, and go to state 37
+
+    call_expr   go to state 38
+    range_expr  go to state 100
+    add_expr    go to state 44
+    mul_expr    go to state 45
+    unary       go to state 46
+    primary     go to state 47
+
+
+State 70
+
+   49 cmp_expr: cmp_expr LE . range_expr
+
+    INT             shift, and go to state 30
+    FLOAT           shift, and go to state 31
+    IDENT           shift, and go to state 32
+    STRING_LITERAL  shift, and go to state 33
+    LBRACKET        shift, and go to state 34
+    LPAREN          shift, and go to state 35
+    MINUS           shift, and go to state 36
+    NOT             shift, and go to state 37
+
+    call_expr   go to state 38
+    range_expr  go to state 101
+    add_expr    go to state 44
+    mul_expr    go to state 45
+    unary       go to state 46
+    primary     go to state 47
+
+
+State 71
+
+   50 cmp_expr: cmp_expr GE . range_expr
+
+    INT             shift, and go to state 30
+    FLOAT           shift, and go to state 31
+    IDENT           shift, and go to state 32
+    STRING_LITERAL  shift, and go to state 33
+    LBRACKET        shift, and go to state 34
+    LPAREN          shift, and go to state 35
+    MINUS           shift, and go to state 36
+    NOT             shift, and go to state 37
+
+    call_expr   go to state 38
+    range_expr  go to state 102
+    add_expr    go to state 44
+    mul_expr    go to state 45
+    unary       go to state 46
+    primary     go to state 47
+
+
+State 72
+
+   51 cmp_expr: cmp_expr EQ . range_expr
+
+    INT             shift, and go to state 30
+    FLOAT           shift, and go to state 31
+    IDENT           shift, and go to state 32
+    STRING_LITERAL  shift, and go to state 33
+    LBRACKET        shift, and go to state 34
+    LPAREN          shift, and go to state 35
+    MINUS           shift, and go to state 36
+    NOT             shift, and go to state 37
+
+    call_expr   go to state 38
+    range_expr  go to state 103
+    add_expr    go to state 44
+    mul_expr    go to state 45
+    unary       go to state 46
+    primary     go to state 47
+
+
+State 73
+
+   52 cmp_expr: cmp_expr NE . range_expr
+
+    INT             shift, and go to state 30
+    FLOAT           shift, and go to state 31
+    IDENT           shift, and go to state 32
+    STRING_LITERAL  shift, and go to state 33
+    LBRACKET        shift, and go to state 34
+    LPAREN          shift, and go to state 35
+    MINUS           shift, and go to state 36
+    NOT             shift, and go to state 37
+
+    call_expr   go to state 38
+    range_expr  go to state 104
+    add_expr    go to state 44
+    mul_expr    go to state 45
+    unary       go to state 46
+    primary     go to state 47
+
+
+State 74
+
+   54 range_expr: add_expr RANGE . add_expr
+
+    INT             shift, and go to state 30
+    FLOAT           shift, and go to state 31
+    IDENT           shift, and go to state 32
+    STRING_LITERAL  shift, and go to state 33
+    LBRACKET        shift, and go to state 34
+    LPAREN          shift, and go to state 35
+    MINUS           shift, and go to state 36
+    NOT             shift, and go to state 37
+
+    call_expr  go to state 38
+    add_expr   go to state 105
+    mul_expr   go to state 45
+    unary      go to state 46
+    primary    go to state 47
+
+
+State 75
+
+   56 add_expr: add_expr PLUS . mul_expr
+
+    INT             shift, and go to state 30
+    FLOAT           shift, and go to state 31
+    IDENT           shift, and go to state 32
+    STRING_LITERAL  shift, and go to state 33
+    LBRACKET        shift, and go to state 34
+    LPAREN          shift, and go to state 35
+    MINUS           shift, and go to state 36
+    NOT             shift, and go to state 37
+
+    call_expr  go to state 38
+    mul_expr   go to state 106
+    unary      go to state 46
+    primary    go to state 47
+
+
+State 76
+
+   57 add_expr: add_expr MINUS . mul_expr
+
+    INT             shift, and go to state 30
+    FLOAT           shift, and go to state 31
+    IDENT           shift, and go to state 32
+    STRING_LITERAL  shift, and go to state 33
+    LBRACKET        shift, and go to state 34
+    LPAREN          shift, and go to state 35
+    MINUS           shift, and go to state 36
+    NOT             shift, and go to state 37
+
+    call_expr  go to state 38
+    mul_expr   go to state 107
+    unary      go to state 46
+    primary    go to state 47
+
+
+State 77
+
+   59 mul_expr: mul_expr STAR . unary
+
+    INT             shift, and go to state 30
+    FLOAT           shift, and go to state 31
+    IDENT           shift, and go to state 32
+    STRING_LITERAL  shift, and go to state 33
+    LBRACKET        shift, and go to state 34
+    LPAREN          shift, and go to state 35
+    MINUS           shift, and go to state 36
+    NOT             shift, and go to state 37
+
+    call_expr  go to state 38
+    unary      go to state 108
+    primary    go to state 47
+
+
+State 78
+
+   60 mul_expr: mul_expr SLASH . unary
+
+    INT             shift, and go to state 30
+    FLOAT           shift, and go to state 31
+    IDENT           shift, and go to state 32
+    STRING_LITERAL  shift, and go to state 33
+    LBRACKET        shift, and go to state 34
+    LPAREN          shift, and go to state 35
+    MINUS           shift, and go to state 36
+    NOT             shift, and go to state 37
+
+    call_expr  go to state 38
+    unary      go to state 109
+    primary    go to state 47
+
+
+State 79
+
+   61 mul_expr: mul_expr PERCENT . unary
+
+    INT             shift, and go to state 30
+    FLOAT           shift, and go to state 31
+    IDENT           shift, and go to state 32
+    STRING_LITERAL  shift, and go to state 33
+    LBRACKET        shift, and go to state 34
+    LPAREN          shift, and go to state 35
+    MINUS           shift, and go to state 36
+    NOT             shift, and go to state 37
+
+    call_expr  go to state 38
+    unary      go to state 110
+    primary    go to state 47
+
+
+State 80
+
+   70 primary: primary LBRACKET . expr RBRACKET
+
+    INT             shift, and go to state 30
+    FLOAT           shift, and go to state 31
+    IDENT           shift, and go to state 32
+    STRING_LITERAL  shift, and go to state 33
+    LBRACKET        shift, and go to state 34
+    LPAREN          shift, and go to state 35
+    MINUS           shift, and go to state 36
+    NOT             shift, and go to state 37
+
+    call_expr   go to state 38
+    expr        go to state 111
+    or_expr     go to state 40
+    and_expr    go to state 41
+    cmp_expr    go to state 42
+    range_expr  go to state 43
+    add_expr    go to state 44
+    mul_expr    go to state 45
+    unary       go to state 46
+    primary     go to state 47
+
+
+State 81
+
+   28 fn_stmt: FN IDENT LPAREN . param_list_opt RPAREN block
+
+    IDENT  shift, and go to state 112
+
+    $default  reduce using rule 33 (param_list_opt)
+
+    param_list_opt  go to state 113
+    param_list      go to state 114
+
+
+State 82
+
+   30 rule_stmt: RULE IDENT LPAREN . param_list_opt RPAREN block
+
+    IDENT  shift, and go to state 112
+
+    $default  reduce using rule 33 (param_list_opt)
+
+    param_list_opt  go to state 115
+    param_list      go to state 114
+
+
+State 83
+
+   29 rule_stmt: RULE IDENT block .
+
+    $default  reduce using rule 29 (rule_stmt)
+
+
+State 84
+
+   31 split_stmt: SPLIT LPAREN expr . COMMA expr RPAREN LBRACE IDENT STAR RBRACE
+   32           | SPLIT LPAREN expr . COMMA expr RPAREN LBRACE IDENT STAR LPAREN IDENT RPAREN RBRACE
+
+    COMMA  shift, and go to state 116
+
+
+State 85
+
+   40 block: LBRACE stmt_list RBRACE .
+
+    $default  reduce using rule 40 (block)
+
+
+State 86
+
+   16 tuple_assign_stmt: LPAREN tuple_lhs RPAREN . ASSIGN call_expr
+
+    ASSIGN  shift, and go to state 117
+
+
+State 87
+
+   18 tuple_lhs: tuple_lhs COMMA . expr
+
+    INT             shift, and go to state 30
+    FLOAT           shift, and go to state 31
+    IDENT           shift, and go to state 32
+    STRING_LITERAL  shift, and go to state 33
+    LBRACKET        shift, and go to state 34
+    LPAREN          shift, and go to state 35
+    MINUS           shift, and go to state 36
+    NOT             shift, and go to state 37
+
+    call_expr   go to state 38
+    expr        go to state 118
+    or_expr     go to state 40
+    and_expr    go to state 41
+    cmp_expr    go to state 42
+    range_expr  go to state 43
+    add_expr    go to state 44
+    mul_expr    go to state 45
+    unary       go to state 46
+    primary     go to state 47
+
+
+State 88
+
+   20 call_expr: IDENT LPAREN arg_list_opt RPAREN .
+
+    $default  reduce using rule 20 (call_expr)
+
+
+State 89
+
+   25 arg_list: arg_list COMMA . expr
+
+    INT             shift, and go to state 30
+    FLOAT           shift, and go to state 31
+    IDENT           shift, and go to state 32
+    STRING_LITERAL  shift, and go to state 33
+    LBRACKET        shift, and go to state 34
+    LPAREN          shift, and go to state 35
+    MINUS           shift, and go to state 36
+    NOT             shift, and go to state 37
+
+    call_expr   go to state 38
+    expr        go to state 119
+    or_expr     go to state 40
+    and_expr    go to state 41
+    cmp_expr    go to state 42
+    range_expr  go to state 43
+    add_expr    go to state 44
+    mul_expr    go to state 45
+    unary       go to state 46
+    primary     go to state 47
+
+
+State 90
+
+   21 call_expr: IDENT DOT IDENT LPAREN . arg_list_opt RPAREN
+
+    INT             shift, and go to state 30
+    FLOAT           shift, and go to state 31
+    IDENT           shift, and go to state 32
+    STRING_LITERAL  shift, and go to state 33
+    LBRACKET        shift, and go to state 34
+    LPAREN          shift, and go to state 35
+    MINUS           shift, and go to state 36
+    NOT             shift, and go to state 37
+
+    $default  reduce using rule 22 (arg_list_opt)
+
+    call_expr     go to state 38
+    arg_list_opt  go to state 120
+    arg_list      go to state 55
+    expr          go to state 56
+    or_expr       go to state 40
+    and_expr      go to state 41
+    cmp_expr      go to state 42
+    range_expr    go to state 43
+    add_expr      go to state 44
+    mul_expr      go to state 45
+    unary         go to state 46
+    primary       go to state 47
+
+
+State 91
+
+   14 let_stmt: LET IDENT ASSIGN expr .
+
+    $default  reduce using rule 14 (let_stmt)
+
+
+State 92
+
+   26 for_stmt: FOR IDENT IN expr . block
+
+    LBRACE  shift, and go to state 11
+
+    block  go to state 121
+
+
+State 93
+
+   69 primary: LBRACKET arg_list_opt RBRACKET .
+
+    $default  reduce using rule 69 (primary)
+
+
+State 94
+
+   72 primary: LPAREN expr RPAREN .
+
+    $default  reduce using rule 72 (primary)
+
+
+State 95
+
+   38 else_part: ELSE . block
+   39          | ELSE . if_stmt
+
+    IF      shift, and go to state 7
+    LBRACE  shift, and go to state 11
+
+    if_stmt  go to state 122
+    block    go to state 123
+
+
+State 96
+
+   27 if_stmt: IF expr block else_part .
+
+    $default  reduce using rule 27 (if_stmt)
+
+
+State 97
+
+   43 or_expr: or_expr OR and_expr .
+   45 and_expr: and_expr . AND cmp_expr
+
+    AND  shift, and go to state 67
+
+    $default  reduce using rule 43 (or_expr)
+
+
+State 98
+
+   45 and_expr: and_expr AND cmp_expr .
+   47 cmp_expr: cmp_expr . LT range_expr
+   48         | cmp_expr . GT range_expr
+   49         | cmp_expr . LE range_expr
+   50         | cmp_expr . GE range_expr
+   51         | cmp_expr . EQ range_expr
+   52         | cmp_expr . NE range_expr
+
+    LT  shift, and go to state 68
+    GT  shift, and go to state 69
+    LE  shift, and go to state 70
+    GE  shift, and go to state 71
+    EQ  shift, and go to state 72
+    NE  shift, and go to state 73
+
+    $default  reduce using rule 45 (and_expr)
+
+
+State 99
+
+   47 cmp_expr: cmp_expr LT range_expr .
+
+    $default  reduce using rule 47 (cmp_expr)
+
+
+State 100
+
+   48 cmp_expr: cmp_expr GT range_expr .
+
+    $default  reduce using rule 48 (cmp_expr)
+
+
+State 101
+
+   49 cmp_expr: cmp_expr LE range_expr .
+
+    $default  reduce using rule 49 (cmp_expr)
+
+
+State 102
+
+   50 cmp_expr: cmp_expr GE range_expr .
+
+    $default  reduce using rule 50 (cmp_expr)
+
+
+State 103
+
+   51 cmp_expr: cmp_expr EQ range_expr .
+
+    $default  reduce using rule 51 (cmp_expr)
+
+
+State 104
+
+   52 cmp_expr: cmp_expr NE range_expr .
+
+    $default  reduce using rule 52 (cmp_expr)
+
+
+State 105
+
+   54 range_expr: add_expr RANGE add_expr .
+   56 add_expr: add_expr . PLUS mul_expr
+   57         | add_expr . MINUS mul_expr
+
+    PLUS   shift, and go to state 75
+    MINUS  shift, and go to state 76
+
+    $default  reduce using rule 54 (range_expr)
+
+
+State 106
+
+   56 add_expr: add_expr PLUS mul_expr .
+   59 mul_expr: mul_expr . STAR unary
+   60         | mul_expr . SLASH unary
+   61         | mul_expr . PERCENT unary
+
+    STAR     shift, and go to state 77
+    SLASH    shift, and go to state 78
+    PERCENT  shift, and go to state 79
+
+    $default  reduce using rule 56 (add_expr)
+
+
+State 107
+
+   57 add_expr: add_expr MINUS mul_expr .
+   59 mul_expr: mul_expr . STAR unary
+   60         | mul_expr . SLASH unary
+   61         | mul_expr . PERCENT unary
+
+    STAR     shift, and go to state 77
+    SLASH    shift, and go to state 78
+    PERCENT  shift, and go to state 79
+
+    $default  reduce using rule 57 (add_expr)
+
+
+State 108
+
+   59 mul_expr: mul_expr STAR unary .
+
+    $default  reduce using rule 59 (mul_expr)
+
+
+State 109
+
+   60 mul_expr: mul_expr SLASH unary .
+
+    $default  reduce using rule 60 (mul_expr)
+
+
+State 110
+
+   61 mul_expr: mul_expr PERCENT unary .
+
+    $default  reduce using rule 61 (mul_expr)
+
+
+State 111
+
+   70 primary: primary LBRACKET expr . RBRACKET
+
+    RBRACKET  shift, and go to state 124
+
+
+State 112
+
+   35 param_list: IDENT .
+
+    $default  reduce using rule 35 (param_list)
+
+
+State 113
+
+   28 fn_stmt: FN IDENT LPAREN param_list_opt . RPAREN block
+
+    RPAREN  shift, and go to state 125
+
+
+State 114
+
+   34 param_list_opt: param_list .
+   36 param_list: param_list . COMMA IDENT
+
+    COMMA  shift, and go to state 126
+
+    $default  reduce using rule 34 (param_list_opt)
+
+
+State 115
+
+   30 rule_stmt: RULE IDENT LPAREN param_list_opt . RPAREN block
+
+    RPAREN  shift, and go to state 127
+
+
+State 116
+
+   31 split_stmt: SPLIT LPAREN expr COMMA . expr RPAREN LBRACE IDENT STAR RBRACE
+   32           | SPLIT LPAREN expr COMMA . expr RPAREN LBRACE IDENT STAR LPAREN IDENT RPAREN RBRACE
+
+    INT             shift, and go to state 30
+    FLOAT           shift, and go to state 31
+    IDENT           shift, and go to state 32
+    STRING_LITERAL  shift, and go to state 33
+    LBRACKET        shift, and go to state 34
+    LPAREN          shift, and go to state 35
+    MINUS           shift, and go to state 36
+    NOT             shift, and go to state 37
+
+    call_expr   go to state 38
+    expr        go to state 128
+    or_expr     go to state 40
+    and_expr    go to state 41
+    cmp_expr    go to state 42
+    range_expr  go to state 43
+    add_expr    go to state 44
+    mul_expr    go to state 45
+    unary       go to state 46
+    primary     go to state 47
+
+
+State 117
+
+   16 tuple_assign_stmt: LPAREN tuple_lhs RPAREN ASSIGN . call_expr
+
+    IDENT  shift, and go to state 129
+
+    call_expr  go to state 130
+
+
+State 118
+
+   18 tuple_lhs: tuple_lhs COMMA expr .
+
+    $default  reduce using rule 18 (tuple_lhs)
+
+
+State 119
+
+   25 arg_list: arg_list COMMA expr .
+
+    $default  reduce using rule 25 (arg_list)
+
+
+State 120
+
+   21 call_expr: IDENT DOT IDENT LPAREN arg_list_opt . RPAREN
+
+    RPAREN  shift, and go to state 131
+
+
+State 121
+
+   26 for_stmt: FOR IDENT IN expr block .
+
+    $default  reduce using rule 26 (for_stmt)
+
+
+State 122
+
+   39 else_part: ELSE if_stmt .
+
+    $default  reduce using rule 39 (else_part)
+
+
+State 123
+
+   38 else_part: ELSE block .
+
+    $default  reduce using rule 38 (else_part)
+
+
+State 124
+
+   70 primary: primary LBRACKET expr RBRACKET .
+
+    $default  reduce using rule 70 (primary)
+
+
+State 125
+
+   28 fn_stmt: FN IDENT LPAREN param_list_opt RPAREN . block
+
+    LBRACE  shift, and go to state 11
+
+    block  go to state 132
+
+
+State 126
+
+   36 param_list: param_list COMMA . IDENT
+
+    IDENT  shift, and go to state 133
+
+
+State 127
+
+   30 rule_stmt: RULE IDENT LPAREN param_list_opt RPAREN . block
+
+    LBRACE  shift, and go to state 11
+
+    block  go to state 134
+
+
+State 128
+
+   31 split_stmt: SPLIT LPAREN expr COMMA expr . RPAREN LBRACE IDENT STAR RBRACE
+   32           | SPLIT LPAREN expr COMMA expr . RPAREN LBRACE IDENT STAR LPAREN IDENT RPAREN RBRACE
+
+    RPAREN  shift, and go to state 135
+
+
+State 129
+
+   20 call_expr: IDENT . LPAREN arg_list_opt RPAREN
+   21          | IDENT . DOT IDENT LPAREN arg_list_opt RPAREN
+
+    LPAREN  shift, and go to state 25
+    DOT     shift, and go to state 26
+
+
+State 130
+
+   16 tuple_assign_stmt: LPAREN tuple_lhs RPAREN ASSIGN call_expr .
+
+    $default  reduce using rule 16 (tuple_assign_stmt)
+
+
+State 131
+
+   21 call_expr: IDENT DOT IDENT LPAREN arg_list_opt RPAREN .
+
+    $default  reduce using rule 21 (call_expr)
+
+
+State 132
+
+   28 fn_stmt: FN IDENT LPAREN param_list_opt RPAREN block .
+
+    $default  reduce using rule 28 (fn_stmt)
+
+
+State 133
+
+   36 param_list: param_list COMMA IDENT .
+
+    $default  reduce using rule 36 (param_list)
+
+
+State 134
+
+   30 rule_stmt: RULE IDENT LPAREN param_list_opt RPAREN block .
+
+    $default  reduce using rule 30 (rule_stmt)
+
+
+State 135
+
+   31 split_stmt: SPLIT LPAREN expr COMMA expr RPAREN . LBRACE IDENT STAR RBRACE
+   32           | SPLIT LPAREN expr COMMA expr RPAREN . LBRACE IDENT STAR LPAREN IDENT RPAREN RBRACE
+
+    LBRACE  shift, and go to state 136
+
+
+State 136
+
+   31 split_stmt: SPLIT LPAREN expr COMMA expr RPAREN LBRACE . IDENT STAR RBRACE
+   32           | SPLIT LPAREN expr COMMA expr RPAREN LBRACE . IDENT STAR LPAREN IDENT RPAREN RBRACE
+
+    IDENT  shift, and go to state 137
+
+
+State 137
+
+   31 split_stmt: SPLIT LPAREN expr COMMA expr RPAREN LBRACE IDENT . STAR RBRACE
+   32           | SPLIT LPAREN expr COMMA expr RPAREN LBRACE IDENT . STAR LPAREN IDENT RPAREN RBRACE
+
+    STAR  shift, and go to state 138
+
+
+State 138
+
+   31 split_stmt: SPLIT LPAREN expr COMMA expr RPAREN LBRACE IDENT STAR . RBRACE
+   32           | SPLIT LPAREN expr COMMA expr RPAREN LBRACE IDENT STAR . LPAREN IDENT RPAREN RBRACE
+
+    RBRACE  shift, and go to state 139
+    LPAREN  shift, and go to state 140
+
+
+State 139
+
+   31 split_stmt: SPLIT LPAREN expr COMMA expr RPAREN LBRACE IDENT STAR RBRACE .
+
+    $default  reduce using rule 31 (split_stmt)
+
+
+State 140
+
+   32 split_stmt: SPLIT LPAREN expr COMMA expr RPAREN LBRACE IDENT STAR LPAREN . IDENT RPAREN RBRACE
+
+    IDENT  shift, and go to state 141
+
+
+State 141
+
+   32 split_stmt: SPLIT LPAREN expr COMMA expr RPAREN LBRACE IDENT STAR LPAREN IDENT . RPAREN RBRACE
+
+    RPAREN  shift, and go to state 142
+
+
+State 142
+
+   32 split_stmt: SPLIT LPAREN expr COMMA expr RPAREN LBRACE IDENT STAR LPAREN IDENT RPAREN . RBRACE
+
+    RBRACE  shift, and go to state 143
+
+
+State 143
+
+   32 split_stmt: SPLIT LPAREN expr COMMA expr RPAREN LBRACE IDENT STAR LPAREN IDENT RPAREN RBRACE .
+
+    $default  reduce using rule 32 (split_stmt)

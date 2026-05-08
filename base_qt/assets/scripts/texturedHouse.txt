@@ -1,0 +1,265 @@
+// texturedHouse. Two-story suburban home on a 100x100 lot. Uses the
+// texture catalog along with the gable and hip roof primitives. Has:
+//   - two-story main house: red-brick first floor, wood second floor,
+//     side bay window, central gable roof, dormers
+//   - columned front porch with a hip roof
+//   - stone-and-brick chimney
+//   - detached two-car garage with its own gable roof
+//   - backyard gazebo (hip roof on stone columns)
+//   - landscaping: lawn, walkway, driveway, four trees, two flower beds
+//   - a low picket fence around the property
+//
+// Layout (top-down, Z grows away from the front):
+//
+//   z=0..6     front sidewalk + driveway approach
+//   z=6..16    front yard (lawn + steps)
+//   z=16..22   front porch (under hip roof)
+//   z=22..50   main house body (under gable)
+//   z=42..56   bay window protrusion on the +X side
+//   z=58..78   backyard with gazebo + trees
+//   z=78..92   detached garage with gable roof
+//
+// Heights: lawn=1, house first floor 1..8, second 8..14, gable peaks
+// at 20. Garage 1..6, ridge at 11. Gazebo platform 1..2, columns to 6,
+// hip ridge at 8.
+
+makeGroup(scene)
+useGroup(scene)
+
+// Plot, walkway, driveway.
+plot      = obj(box,  0, 0,  0, 100, 100, 1)
+sidewalk  = obj(box,  0, 1,  0, 100,   4, 1)   // front sidewalk along z=0..4
+walkway   = obj(box, 44, 1,  4, 12,  12, 1)    // path to front steps
+steps     = obj(box, 46, 1, 14,  8,   2, 1)    // single-block step before porch
+driveway  = obj(box, 70, 1,  0, 24,  78, 1)    // long driveway to garage
+
+// Main house: two-story, gable roof along Z axis.
+houseLower = obj(box,    32, 1, 22, 32, 28, 7)      // first story (brick)
+houseUpper = obj(box,    32, 8, 22, 32, 28, 6)      // second story (wood/stucco)
+houseRoof  = obj(gable,  32, 14, 22, 32, 28, 6)     // ridge along Z, eaves face +/-X
+
+// Bay window protrusion on the +X (right) side, mid-height.
+bay        = obj(box,  64, 3, 30,  4, 10, 7)
+bayRoof    = obj(hip,  64, 10, 30,  4, 10, 1)
+
+// Front-facing roof dormers.
+dormerL    = obj(box, 36, 14, 26, 4, 4, 3)
+dormerLR   = obj(gable, 36, 17, 26, 4, 4, 2)
+dormerR    = obj(box, 56, 14, 26, 4, 4, 3)
+dormerRR   = obj(gable, 56, 17, 26, 4, 4, 2)
+
+// Chimney: stone base, brick up top, two stacked blocks.
+chimneyB   = obj(box, 33, 1, 36, 3, 3,  6)
+chimneyT   = obj(box, 33, 7, 36, 3, 3, 16)
+
+// Windows. Thin boxes with the window-grid texture, stuck slightly
+// proud of the wall on the appropriate side. Front windows flank the
+// porch so they're visible past the porch roof. Side windows skip the
+// bay-window protrusion on the right and the chimney on the left.
+// Each is 0.5 thick so it reads as an inset bay frame, not a flat
+// decal.
+// Front lower (flanking the porch).
+winFL_L1 = obj(box, 32, 3, 21.5, 3, 0.5, 2)
+winFL_R1 = obj(box, 61, 3, 21.5, 3, 0.5, 2)
+// Front upper (above the porch roofline, 3 across the second story).
+winFU_1  = obj(box, 34, 10, 21.5, 4, 0.5, 2)
+winFU_2  = obj(box, 44, 10, 21.5, 4, 0.5, 2)
+winFU_3  = obj(box, 54, 10, 21.5, 4, 0.5, 2)
+// Right side (skips the bay between z=30..40).
+winR_LF  = obj(box, 64, 3, 24, 0.5, 3, 2)   // lower, front of bay
+winR_LB  = obj(box, 64, 3, 42, 0.5, 3, 2)   // lower, back of bay
+winR_UF  = obj(box, 64, 10, 24, 0.5, 3, 2)  // upper, front of bay
+winR_UB  = obj(box, 64, 10, 42, 0.5, 3, 2)  // upper, back of bay
+// Left side (skips the chimney between z=36..39).
+winL_LF  = obj(box, 31.5, 3, 24, 0.5, 3, 2)
+winL_LB  = obj(box, 31.5, 3, 42, 0.5, 3, 2)
+winL_UF  = obj(box, 31.5, 10, 24, 0.5, 3, 2)
+winL_UB  = obj(box, 31.5, 10, 42, 0.5, 3, 2)
+// Garage: small windows on each side, plus one above the door.
+winG_DoorTop = obj(box, 76, 6, 77, 10, 0.5, 1)   // strip window above garage door
+winG_LF      = obj(box,  67.5, 3, 80, 0.5, 3, 2) // left side of garage
+winG_LB      = obj(box,  67.5, 3, 87, 0.5, 3, 2)
+winG_RF      = obj(box,  94, 3, 80, 0.5, 3, 2)
+winG_RB      = obj(box,  94, 3, 87, 0.5, 3, 2)
+
+// Front porch and columns.
+porchDeck  = obj(box, 36, 1, 16, 24,  6, 1)         // raised wooden deck
+porchRoof  = obj(hip, 36, 6, 16, 24,  6, 2)         // shallow hip roof
+porchCol1  = obj(box, 37, 2, 17, 1,  1, 4)
+porchCol2  = obj(box, 47, 2, 17, 1,  1, 4)
+porchCol3  = obj(box, 57, 2, 17, 1,  1, 4)
+porchCol4  = obj(box, 37, 2, 20, 1,  1, 4)
+porchCol5  = obj(box, 57, 2, 20, 1,  1, 4)
+
+// Detached two-car garage at the back, gable roof along X.
+garage     = obj(box,  68, 1, 78, 26, 14, 5)
+garageRoof = obj(gable, 68, 6, 78, 26, 14, 4)
+
+// Garage door panel: a small shallow box on the front for an inset look.
+garageDoor = obj(box, 71, 1, 77, 20, 1, 5)
+
+// Backyard gazebo: 4 stone columns and a hip roof.
+gazFloor   = obj(box, 12, 1, 64, 12, 12, 1)
+gazCol1    = obj(box, 13, 2, 65, 1,  1, 4)
+gazCol2    = obj(box, 22, 2, 65, 1,  1, 4)
+gazCol3    = obj(box, 13, 2, 74, 1,  1, 4)
+gazCol4    = obj(box, 22, 2, 74, 1,  1, 4)
+gazRoof    = obj(hip,  12, 6, 64, 12, 12, 4)
+
+// Trees: trunk and canopy, four scattered around the yard.
+trunk1     = obj(box,   6, 1,  8, 2, 2, 4)
+canopy1    = obj(box,   3, 5,  5, 8, 8, 6)
+trunk2     = obj(box,  90, 1, 60, 2, 2, 5)
+canopy2    = obj(box,  86, 6, 56, 10, 10, 7)
+trunk3     = obj(box,   8, 1, 90, 2, 2, 4)
+canopy3    = obj(box,   5, 5, 87, 8, 8, 6)
+trunk4     = obj(box,  92, 1, 90, 2, 2, 5)
+canopy4    = obj(box,  88, 6, 86, 10, 10, 7)
+
+// Flower beds: raised stone with a grass and flowers top.
+bed1       = obj(box, 32, 1,  4, 8, 4, 1)
+bed2       = obj(box, 60, 1,  4, 8, 4, 1)
+
+// Picket fence around the perimeter, four thin walls. Inset slightly
+// from the lot edge so the corner trees can sit outside the fenced yard.
+fenceN     = obj(box,  2, 1,  2, 96, 1, 2)         // front fence
+fenceS     = obj(box,  2, 1, 97, 96, 1, 2)         // back fence
+fenceW     = obj(box,  2, 1,  2,  1,96, 2)         // left fence
+fenceE     = obj(box, 97, 1,  2,  1,96, 2)         // right fence
+
+let parts = [
+    plot, sidewalk, walkway, steps, driveway,
+    houseLower, houseUpper, houseRoof,
+    bay, bayRoof,
+    dormerL, dormerLR, dormerR, dormerRR,
+    chimneyB, chimneyT,
+    winFL_L1, winFL_R1,
+    winFU_1, winFU_2, winFU_3,
+    winR_LF, winR_LB, winR_UF, winR_UB,
+    winL_LF, winL_LB, winL_UF, winL_UB,
+    winG_DoorTop, winG_LF, winG_LB, winG_RF, winG_RB,
+    porchDeck, porchRoof,
+    porchCol1, porchCol2, porchCol3, porchCol4, porchCol5,
+    garage, garageRoof, garageDoor,
+    gazFloor, gazCol1, gazCol2, gazCol3, gazCol4, gazRoof,
+    trunk1, canopy1, trunk2, canopy2, trunk3, canopy3, trunk4, canopy4,
+    bed1, bed2,
+    fenceN, fenceS, fenceW, fenceE
+]
+for p in parts { scene.insert(p) }
+
+// Defaults: dark roof tone, dark underside.
+setColor(scene, null, top,    0.30, 0.30, 0.32)
+setColor(scene, null, bottom, 0.10, 0.10, 0.10)
+
+// Ground: lawn on plot top, dirt sides.
+setTexture(scene, plot, top, wall_grass)
+for f in [front, back, left, right] { setColor(scene, plot, f, 0.28, 0.20, 0.14) }
+setColor(scene, plot, bottom, 0.10, 0.07, 0.05)
+
+// Sidewalk, walkway, steps, driveway: concrete.
+let pathParts = [sidewalk, walkway, steps, driveway]
+for w in pathParts { for f in [top, bottom, front, back, left, right] { setTexture(scene, w, f, wall_concrete) } }
+
+// Main house: brick first floor, wood second, dark panel roof.
+for f in [front, back, left, right] { setTexture(scene, houseLower, f, wall_brick_red) }
+setColor(scene, houseLower, top,    0.40, 0.20, 0.16)
+setColor(scene, houseLower, bottom, 0.20, 0.10, 0.08)
+
+for f in [front, back, left, right] { setTexture(scene, houseUpper, f, wall_wood) }
+setColor(scene, houseUpper, top,    0.40, 0.28, 0.18)
+
+for f in [bottom, slopeLeft, slopeRight] { setTexture(scene, houseRoof, f, wall_panel_dark) }
+for f in [gableFront, gableBack] { setTexture(scene, houseRoof, f, wall_stucco) }
+
+// Bay window: stucco walls, hip roof in dark panel.
+for f in [top, front, back, left, right] { setTexture(scene, bay, f, wall_stucco) }
+setColor(scene, bay, bottom, 0.20, 0.18, 0.16)
+for f in [bottom, eaveFront, eaveBack, hipLeft, hipRight] { setTexture(scene, bayRoof, f, wall_panel_dark) }
+
+// Dormers: wood walls, dark mini-gable roofs.
+for d in [dormerL, dormerR] { for f in [front, back, left, right] { setTexture(scene, d, f, wall_wood) } }
+for d in [dormerLR, dormerRR] {
+    for f in [bottom, slopeLeft, slopeRight] { setTexture(scene, d, f, wall_panel_dark) }
+    for f in [gableFront, gableBack] { setTexture(scene, d, f, wall_stucco) }
+}
+
+// Chimney: stone base, brown brick column on top.
+for f in [top, bottom, front, back, left, right] { setTexture(scene, chimneyB, f, wall_stone) }
+for f in [top, front, back, left, right] { setTexture(scene, chimneyT, f, wall_brick_brown) }
+setColor(scene, chimneyT, bottom, 0.28, 0.18, 0.12)
+
+// Windows: window-grid texture on the visible face, dark frame on
+// the small surrounding faces so they read as inset bay frames.
+let frontWins = [winFL_L1, winFL_R1, winFU_1, winFU_2, winFU_3]
+for w in frontWins {
+    setTexture(scene, w, front, window_grid_2x2)
+    for f in [top, bottom, back, left, right] { setColor(scene, w, f, 0.18, 0.16, 0.14) }
+}
+// Right-side windows: visible face is the right (+X) face.
+let rightWins = [winR_LF, winR_LB, winR_UF, winR_UB]
+for w in rightWins {
+    setTexture(scene, w, right, window_grid_2x2)
+    for f in [top, bottom, front, back, left] { setColor(scene, w, f, 0.18, 0.16, 0.14) }
+}
+// Left-side windows: visible face is the left (-X) face.
+let leftWins = [winL_LF, winL_LB, winL_UF, winL_UB]
+for w in leftWins {
+    setTexture(scene, w, left, window_grid_2x2)
+    for f in [top, bottom, front, back, right] { setColor(scene, w, f, 0.18, 0.16, 0.14) }
+}
+// Garage door-top strip: long shallow window-strip texture.
+setTexture(scene, winG_DoorTop, front, window_strip)
+for f in [top, bottom, back, left, right] { setColor(scene, winG_DoorTop, f, 0.18, 0.16, 0.14) }
+// Garage side windows.
+let garLWins = [winG_LF, winG_LB]
+for w in garLWins {
+    setTexture(scene, w, left, window_grid_2x2)
+    for f in [top, bottom, front, back, right] { setColor(scene, w, f, 0.18, 0.16, 0.14) }
+}
+let garRWins = [winG_RF, winG_RB]
+for w in garRWins {
+    setTexture(scene, w, right, window_grid_2x2)
+    for f in [top, bottom, front, back, left] { setColor(scene, w, f, 0.18, 0.16, 0.14) }
+}
+
+// Front porch: wood deck, columns, hip roof.
+for f in [top, front, back, left, right] { setTexture(scene, porchDeck, f, wall_wood) }
+setColor(scene, porchDeck, bottom, 0.30, 0.20, 0.12)
+for f in [bottom, eaveFront, eaveBack, hipLeft, hipRight] {
+    setColor(scene, porchRoof, f, 0.42, 0.28, 0.18)
+}
+let porchCols = [porchCol1, porchCol2, porchCol3, porchCol4, porchCol5]
+for c in porchCols { for f in [top, bottom, front, back, left, right] { setColor(scene, c, f, 0.92, 0.92, 0.88) } }
+
+// Garage: brown brick walls, dark panel roof, light wood door.
+for f in [front, back, left, right] { setTexture(scene, garage, f, wall_brick_brown) }
+setColor(scene, garage, top,    0.30, 0.22, 0.14)
+setColor(scene, garage, bottom, 0.18, 0.12, 0.08)
+for f in [bottom, slopeLeft, slopeRight] { setTexture(scene, garageRoof, f, wall_panel_dark) }
+for f in [gableFront, gableBack] { setTexture(scene, garageRoof, f, wall_stucco) }
+for f in [top, bottom, front, back, left, right] { setTexture(scene, garageDoor, f, wall_wood) }
+
+// Gazebo: stone floor, columns, panel hip roof.
+for f in [top, bottom, front, back, left, right] { setTexture(scene, gazFloor, f, wall_stone) }
+let gazCols = [gazCol1, gazCol2, gazCol3, gazCol4]
+for c in gazCols { for f in [top, bottom, front, back, left, right] { setTexture(scene, c, f, wall_stone) } }
+for f in [bottom, eaveFront, eaveBack, hipLeft, hipRight] { setTexture(scene, gazRoof, f, wall_panel_green) }
+
+// Trees: brown trunks, green canopies.
+let trunks = [trunk1, trunk2, trunk3, trunk4]
+for t in trunks { for f in [top, bottom, front, back, left, right] { setColor(scene, t, f, 0.30, 0.18, 0.10) } }
+let canopies = [canopy1, canopy2, canopy3, canopy4]
+for c in canopies { for f in [top, bottom, front, back, left, right] { setColor(scene, c, f, 0.20, 0.45, 0.20) } }
+
+// Flower beds: stone border with a grass top and a color tint.
+let beds = [bed1, bed2]
+for b in beds {
+    setTexture(scene, b, top, wall_grass)
+    setColor(scene, b, top, 0.92, 0.45, 0.55)   // pinkish flower mix on top.
+    for f in [bottom, front, back, left, right] { setTexture(scene, b, f, wall_stone) }
+}
+
+// Picket fence: white panels.
+let fences = [fenceN, fenceS, fenceW, fenceE]
+for fe in fences { for f in [top, bottom, front, back, left, right] { setColor(scene, fe, f, 0.92, 0.92, 0.88) } }

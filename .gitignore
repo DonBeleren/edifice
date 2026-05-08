@@ -1,0 +1,110 @@
+# --- Visual Studio / MSBuild ---
+.vs/
+[Dd]ebug/
+[Rr]elease/
+[Dd]ebug[Pp]ublic/
+[Rr]eleases/
+x64/
+x86/
+[Ww]in32/
+[Bb]in/
+[Oo]bj/
+[Ll]og/
+[Ll]ogs/
+
+*.user
+*.userosscache
+*.sln.docstates
+*.suo
+*.userprefs
+*.opensdf
+*.sdf
+*.opendb
+*.VC.db
+*.VC.opendb
+*.vsidx
+*.psess
+*.vsp
+*.vspx
+*.sap
+
+# Build intermediates
+*.obj
+*.pdb
+*.ilk
+*.idb
+*.exp
+*.lib
+*.dll
+*.exe
+*.tlog
+*.lastbuildstate
+*.unsuccessfulbuild
+*.cache
+*.tli
+*.tlh
+
+# --- Qt generated files ---
+GeneratedFiles/
+ui_*.h
+moc_*.cpp
+moc_*.h
+qrc_*.cpp
+*_automoc.cpp
+*.qmlc
+*.jsc
+Makefile*
+*.pro.user
+*.pro.user.*
+*.qbs.user
+*.qbs.user.*
+*.moc
+*.moc.cpp
+
+# --- ReSharper / Rider ---
+_ReSharper*/
+*.[Rr]e[Ss]harper
+*.DotSettings.user
+
+# --- OS junk ---
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# --- Editors ---
+.vscode/
+.idea/
+*.swp
+*~
+
+# --- Vendored tooling (override broad excludes above) ---
+!tools/
+!tools/**
+!tools/winflexbison/win_flex.exe
+!tools/winflexbison/win_bison.exe
+
+# --- GIFs ---
+# Raw screen captures live in assets/captures/; tools/optimize_gifs.py
+# crops and re-encodes them into assets/gifs/ for the README. Only the
+# optimized versions ship.
+assets/captures/
+
+# --- Runtime artifacts ---
+# Building.cpp's per-call surfaceSplit / setColor diagnostic log when
+# EDIFICE_DIAG=1. Off by default but lands in the working directory.
+diag.log
+*.log
+
+# --- Python ---
+# Bytecode caches from anything in tools/ being imported as a module.
+__pycache__/
+*.pyc
+*.pyo
+
+# --- Claude Code local cache ---
+# Per-session permission allowlist; contains absolute machine paths.
+.claude/

@@ -1,0 +1,296 @@
+// skyline. Two rows of five city towers, packed shoulder-to-shoulder
+// with 2-unit gaps, separated by a 30-unit street. Lane markings, lamp
+// posts, sidewalks. Heights run 60..100 and no two towers share a style.
+//
+// Layout (top-down, X across, Z away from front):
+//
+//   z=0..5     south sidewalk
+//   z=5..55    south row: 5 towers (s1..s5)
+//   z=55..85   street (asphalt + dashed lane markings)
+//   z=85..90   north sidewalk
+//   z=90..140  north row: 5 towers (n1..n5)
+//
+//   SOUTH ROW                        NORTH ROW
+//   s1 glass spire     (100)         n1 black corporate (75)
+//   s2 classical stone ( 65)         n2 brick warehouse (60)
+//   s3 brick loft      ( 78)         n3 gothic setback  (95)
+//   s4 modernist panel ( 88)         n4 blue glass      (85)
+//   s5 art-deco tower  ( 92)         n5 banded modern   (70)
+
+let FLOOR_PCTS = [0.05, 0.052, 0.0555, 0.0588, 0.0625, 0.0666, 0.0714, 0.0769, 0.083, 0.091, 0.1, 0.111, 0.125, 0.143, 0.1666, 0.2, 0.25, 0.333, 0.5]
+let ROOM_PCTS  = [0.0833, 0.0909, 0.1, 0.1111, 0.125, 0.1429, 0.1667, 0.2, 0.25, 0.333, 0.5]
+let WIN_PCTS   = [0.1, 0.12, 0.22, 0.26, 0.4, 0.5]
+let DARK = [0.10, 0.10, 0.12]
+let WIN  = [0.65, 0.82, 0.95]
+
+makeGroup(row)
+useGroup(row)
+
+// Ground: street, sidewalks, lane markings.
+plot         = obj(box, 0, 0,   0, 280, 140, 1)
+sidewalkS    = obj(box, 0, 1,   0, 280,   5, 1)   // south (front)
+sidewalkN    = obj(box, 0, 1,  85, 280,   5, 1)   // north
+street       = obj(box, 0, 1,  55, 280,  30, 1)   // asphalt
+// 14 short dashes down the middle of the street.
+laneA1 = obj(box,   4, 2, 69, 12, 1, 0.2)
+laneA2 = obj(box,  24, 2, 69, 12, 1, 0.2)
+laneA3 = obj(box,  44, 2, 69, 12, 1, 0.2)
+laneA4 = obj(box,  64, 2, 69, 12, 1, 0.2)
+laneA5 = obj(box,  84, 2, 69, 12, 1, 0.2)
+laneA6 = obj(box, 104, 2, 69, 12, 1, 0.2)
+laneA7 = obj(box, 124, 2, 69, 12, 1, 0.2)
+laneA8 = obj(box, 144, 2, 69, 12, 1, 0.2)
+laneA9 = obj(box, 164, 2, 69, 12, 1, 0.2)
+laneA10= obj(box, 184, 2, 69, 12, 1, 0.2)
+laneA11= obj(box, 204, 2, 69, 12, 1, 0.2)
+laneA12= obj(box, 224, 2, 69, 12, 1, 0.2)
+laneA13= obj(box, 244, 2, 69, 12, 1, 0.2)
+laneA14= obj(box, 264, 2, 69, 12, 1, 0.2)
+
+// SOUTH ROW (z=5..55, 50 deep). Buildings are 52 wide with 2-unit
+// gaps, x = 6 / 60 / 114 / 168 / 222. Each is one of 5 archetypes.
+
+// s1: glass skyscraper (100)
+s1Lobby = obj(box,  6,  1,  7, 52, 46,  8)
+s1Tower = obj(box,  10, 9, 11, 44, 38, 70)
+s1Cap   = obj(box,  14, 79, 15, 36, 30, 16)
+s1Spire = obj(box,  30, 95, 28, 4, 4, 6)
+
+// s2: classical stone with cornice, 6 columns, hip roof (65)
+s2Base   = obj(box,    60, 1,  7, 52, 46,  6)
+s2Body   = obj(box,    61, 7,  8, 50, 44, 40)
+s2Cornice= obj(box,    60, 47, 7, 52, 46,  3)
+s2Upper  = obj(box,    63, 50, 9, 46, 42, 10)
+s2Roof   = obj(hip,    63, 60, 9, 46, 42,  5)
+s2Col1   = obj(box, 62, 7, 6, 1, 1, 40)
+s2Col2   = obj(box, 70, 7, 6, 1, 1, 40)
+s2Col3   = obj(box, 78, 7, 6, 1, 1, 40)
+s2Col4   = obj(box, 88, 7, 6, 1, 1, 40)
+s2Col5   = obj(box, 98, 7, 6, 1, 1, 40)
+s2Col6   = obj(box, 108, 7, 6, 1, 1, 40)
+
+// s3: brick loft with stepped setback (78)
+s3Base    = obj(box, 114, 1,  7, 52, 46, 10)
+s3Tower   = obj(box, 116, 11, 9, 48, 42, 55)
+s3Setback = obj(box, 119, 66, 12, 42, 36,  8)
+s3Cap     = obj(box, 121, 74, 14, 38, 32,  4)
+
+// s4: modernist panel with helipad and antennas (88)
+s4Base    = obj(box,    168, 1,  9, 52, 42,  6)
+s4Tower   = obj(box,    171, 7, 12, 46, 36, 65)
+s4Cap     = obj(box,    173, 72, 14, 42, 32, 10)
+s4Heli    = obj(box,    178, 82, 18, 32, 24,  1)
+s4Antenna1= obj(box,    186, 83, 26, 1, 1, 6)
+s4Antenna2= obj(box,    192, 83, 26, 1, 1, 4)
+
+// s5: art-deco 4-tier ziggurat (92)
+s5Tier1 = obj(box, 222, 1,  7, 52, 46,  8)
+s5Tier2 = obj(box, 224, 9,  9, 48, 42, 28)
+s5Tier3 = obj(box, 227, 37,12, 42, 36, 22)
+s5Tier4 = obj(box, 231, 59,16, 34, 28, 16)
+s5Tier5 = obj(box, 235, 75,20, 26, 20, 10)
+s5Crown = obj(box, 237, 85,22, 22, 16,  3)
+s5Spire = obj(box, 245, 88,28, 2, 2, 4)
+
+// NORTH ROW (z=90..140, 50 deep). Same x slots as the south row,
+// different styles so the two sides of the street look distinct.
+
+// n1: black corporate tower (75). panel_dark base, grammar tower.
+n1Base  = obj(box,  6,  1,  92, 52, 46,  8)
+n1Tower = obj(box, 10, 9,  96, 44, 38, 60)
+n1Cap   = obj(box, 14, 69, 100, 36, 30,  7)
+
+// n2: brick warehouse with rooftop water tower (60)
+n2Body    = obj(box, 60, 1,  92, 52, 46, 50)
+n2Cap     = obj(box, 60, 51, 92, 52, 46,  4)
+n2WaterPlatform = obj(box, 78, 55, 110, 8, 8, 1)
+n2WaterLeg1 = obj(box, 78,  55, 110, 1, 1, 4)
+n2WaterLeg2 = obj(box, 85,  55, 110, 1, 1, 4)
+n2WaterLeg3 = obj(box, 78,  55, 117, 1, 1, 4)
+n2WaterLeg4 = obj(box, 85,  55, 117, 1, 1, 4)
+n2WaterTank= obj(box, 79, 59, 111, 6, 6, 5)
+
+// n3: stone gothic with multiple setbacks and a tall spire (95)
+n3Tier1 = obj(box, 114, 1,  92, 52, 46, 10)
+n3Tier2 = obj(box, 117, 11, 95, 46, 40, 30)
+n3Tier3 = obj(box, 121, 41, 99, 38, 32, 25)
+n3Tier4 = obj(box, 125, 66, 103, 30, 24, 20)
+n3Spire = obj(box, 137, 86, 113, 6, 4, 9)
+
+// n4: blue glass tower (85). panel_blue base, window_grid sides.
+n4Base  = obj(box, 168, 1,  92, 52, 46,  6)
+n4Tower = obj(box, 171, 7, 95, 46, 40, 72)
+n4Cap   = obj(box, 175, 79,99, 38, 32,  6)
+
+// n5: mixed-material banded modern (70). Horizontal bands.
+n5Band1 = obj(box, 222, 1,  92, 52, 46,  8)   // brick brown
+n5Band2 = obj(box, 222, 9,  92, 52, 46,  8)   // panel blue
+n5Band3 = obj(box, 222, 17, 92, 52, 46,  8)   // stone
+n5Band4 = obj(box, 222, 25, 92, 52, 46,  8)   // panel dark
+n5Band5 = obj(box, 222, 33, 92, 52, 46, 30)   // window_grid (the windowed tier)
+n5Cap   = obj(box, 222, 63, 92, 52, 46,  7)   // metal cap
+
+// Street furniture: lamp posts every ~50 units on both sides.
+lampS1 = obj(box,  20, 2,  3, 1, 1, 6)
+lampS2 = obj(box,  85, 2,  3, 1, 1, 6)
+lampS3 = obj(box, 140, 2,  3, 1, 1, 6)
+lampS4 = obj(box, 195, 2,  3, 1, 1, 6)
+lampS5 = obj(box, 255, 2,  3, 1, 1, 6)
+lampN1 = obj(box,  20, 2, 88, 1, 1, 6)
+lampN2 = obj(box,  85, 2, 88, 1, 1, 6)
+lampN3 = obj(box, 140, 2, 88, 1, 1, 6)
+lampN4 = obj(box, 195, 2, 88, 1, 1, 6)
+lampN5 = obj(box, 255, 2, 88, 1, 1, 6)
+
+// A few streetside trees.
+treeT1 = obj(box,  40, 2,  3, 1.5, 1.5, 4)
+treeC1 = obj(box,  37, 6,  0, 7, 7, 5)
+treeT2 = obj(box, 165, 2,  3, 1.5, 1.5, 4)
+treeC2 = obj(box, 162, 6,  0, 7, 7, 5)
+treeT3 = obj(box,  40, 2, 88, 1.5, 1.5, 4)
+treeC3 = obj(box,  37, 6, 88, 7, 7, 5)
+treeT4 = obj(box, 165, 2, 88, 1.5, 1.5, 4)
+treeC4 = obj(box, 162, 6, 88, 7, 7, 5)
+
+let parts = [
+    plot, sidewalkS, sidewalkN, street,
+    laneA1, laneA2, laneA3, laneA4, laneA5, laneA6, laneA7,
+    laneA8, laneA9, laneA10, laneA11, laneA12, laneA13, laneA14,
+    s1Lobby, s1Tower, s1Cap, s1Spire,
+    s2Base, s2Body, s2Cornice, s2Upper, s2Roof,
+    s2Col1, s2Col2, s2Col3, s2Col4, s2Col5, s2Col6,
+    s3Base, s3Tower, s3Setback, s3Cap,
+    s4Base, s4Tower, s4Cap, s4Heli, s4Antenna1, s4Antenna2,
+    s5Tier1, s5Tier2, s5Tier3, s5Tier4, s5Tier5, s5Crown, s5Spire,
+    n1Base, n1Tower, n1Cap,
+    n2Body, n2Cap, n2WaterPlatform,
+    n2WaterLeg1, n2WaterLeg2, n2WaterLeg3, n2WaterLeg4, n2WaterTank,
+    n3Tier1, n3Tier2, n3Tier3, n3Tier4, n3Spire,
+    n4Base, n4Tower, n4Cap,
+    n5Band1, n5Band2, n5Band3, n5Band4, n5Band5, n5Cap,
+    lampS1, lampS2, lampS3, lampS4, lampS5,
+    lampN1, lampN2, lampN3, lampN4, lampN5,
+    treeT1, treeC1, treeT2, treeC2, treeT3, treeC3, treeT4, treeC4
+]
+for p in parts { row.insert(p) }
+
+// Shape grammar: alternating window strips.
+rule Face         { split(Y, FLOOR_PCTS) { Floor* } }
+rule Floor        { split(faceAxis(), ROOM_PCTS) { Room*(idx) } }
+rule Room(r)      { if r % 2 == 0 { color(DARK) } else { WindowedRoom() } }
+rule WindowedRoom { split(Y, WIN_PCTS) { Strip*(idx) } }
+rule Strip(k)     { if k % 2 == 0 { color(DARK) } else { color(WIN) } }
+
+// Apply grammar to: south s1/s3/s5(tiers), north n1, n3 setbacks.
+let windowedBlocks = [
+    s1Tower, s3Tower,
+    s5Tier2, s5Tier3, s5Tier4, s5Tier5,
+    n1Tower,
+    n3Tier2, n3Tier3, n3Tier4
+]
+for blk in windowedBlocks { Face(blk, front, x)  Face(blk, back, x)  Face(blk, left, z)  Face(blk, right, z) }
+
+// Defaults across all blocks.
+setColor(row, null, top,    0.18, 0.18, 0.20)
+setColor(row, null, bottom, 0.05, 0.05, 0.05)
+
+// Ground: dark concrete street, light stone sidewalks.
+for f in [top, bottom, front, back, left, right] { setTexture(row, plot, f, wall_concrete) }
+for f in [top, bottom, front, back, left, right] { setTexture(row, sidewalkS, f, wall_stone) }
+for f in [top, bottom, front, back, left, right] { setTexture(row, sidewalkN, f, wall_stone) }
+// Street asphalt: very dark, no texture.
+for f in [top, bottom, front, back, left, right] { setColor(row, street, f, 0.10, 0.10, 0.11) }
+// Lane markings: warm yellow.
+let lanes = [laneA1, laneA2, laneA3, laneA4, laneA5, laneA6, laneA7, laneA8,
+             laneA9, laneA10, laneA11, laneA12, laneA13, laneA14]
+for L in lanes { for f in [top, bottom, front, back, left, right] { setColor(row, L, f, 0.92, 0.78, 0.20) } }
+
+// s1: brick lobby, metal cap and spire.
+for f in [front, back, left, right] { setTexture(row, s1Lobby, f, wall_brick_red) }
+setColor(row, s1Lobby, top, 0.32, 0.16, 0.12)
+for f in [top, bottom, front, back, left, right] { setTexture(row, s1Cap, f, wall_metal) }
+for f in [top, bottom, front, back, left, right] { setTexture(row, s1Spire, f, wall_metal) }
+
+// s2: classical stone, columns, hip roof.
+for f in [front, back, left, right] { setTexture(row, s2Base, f, wall_stone) }
+setColor(row, s2Base, top, 0.55, 0.52, 0.48)
+for f in [front, back, left, right] { setTexture(row, s2Body, f, window_grid_3x3) }
+for f in [top, bottom, front, back, left, right] { setTexture(row, s2Cornice, f, wall_stone) }
+for f in [front, back, left, right] { setTexture(row, s2Upper, f, wall_stone) }
+for f in [bottom, eaveFront, eaveBack, hipLeft, hipRight] { setTexture(row, s2Roof, f, wall_panel_dark) }
+let s2Cols = [s2Col1, s2Col2, s2Col3, s2Col4, s2Col5, s2Col6]
+for c in s2Cols { for f in [top, bottom, front, back, left, right] { setColor(row, c, f, 0.92, 0.90, 0.85) } }
+
+// s3: brown brick, grammar mid, setback.
+for f in [front, back, left, right] { setTexture(row, s3Base, f, wall_brick_brown) }
+setColor(row, s3Base, top, 0.30, 0.22, 0.16)
+for f in [front, back, left, right] { setTexture(row, s3Setback, f, wall_brick_brown) }
+setColor(row, s3Setback, top, 0.30, 0.22, 0.16)
+for f in [top, bottom, front, back, left, right] { setTexture(row, s3Cap, f, wall_panel_dark) }
+
+// s4: modernist panel office.
+for f in [front, back, left, right] { setTexture(row, s4Base, f, wall_panel_blue) }
+setColor(row, s4Base, top, 0.20, 0.25, 0.30)
+for f in [front, back, left, right] { setTexture(row, s4Tower, f, window_grid_4x2) }
+setColor(row, s4Tower, top, 0.16, 0.16, 0.18)
+for f in [top, bottom, front, back, left, right] { setTexture(row, s4Cap, f, wall_panel_dark) }
+for f in [top, bottom, front, back, left, right] { setTexture(row, s4Heli, f, wall_panel_dark) }
+setColor(row, s4Heli, top, 0.30, 0.30, 0.34)
+for f in [top, bottom, front, back, left, right] { setColor(row, s4Antenna1, f, 0.20, 0.20, 0.22) }
+for f in [top, bottom, front, back, left, right] { setColor(row, s4Antenna2, f, 0.20, 0.20, 0.22) }
+
+// s5: art-deco ziggurat.
+for f in [front, back, left, right] { setTexture(row, s5Tier1, f, wall_brick_brown) }
+setColor(row, s5Tier1, top, 0.30, 0.22, 0.16)
+setColor(row, s5Tier2, top, 0.55, 0.52, 0.48)
+setColor(row, s5Tier3, top, 0.30, 0.22, 0.16)
+setColor(row, s5Tier4, top, 0.55, 0.52, 0.48)
+setColor(row, s5Tier5, top, 0.30, 0.22, 0.16)
+for f in [top, bottom, front, back, left, right] { setTexture(row, s5Crown, f, wall_panel_dark) }
+for f in [top, bottom, front, back, left, right] { setTexture(row, s5Spire, f, wall_metal) }
+
+// n1: black corporate tower (panel_dark base, grammar tower).
+for f in [front, back, left, right] { setTexture(row, n1Base, f, wall_panel_dark) }
+setColor(row, n1Base, top, 0.08, 0.08, 0.10)
+for f in [top, bottom, front, back, left, right] { setTexture(row, n1Cap, f, wall_metal) }
+
+// n2: brick warehouse with water tower.
+for f in [front, back, left, right] { setTexture(row, n2Body, f, wall_brick_brown) }
+setColor(row, n2Body, top, 0.26, 0.18, 0.13)
+for f in [top, bottom, front, back, left, right] { setTexture(row, n2Cap, f, wall_panel_dark) }
+for f in [top, bottom, front, back, left, right] { setTexture(row, n2WaterPlatform, f, wall_panel_dark) }
+let n2Legs = [n2WaterLeg1, n2WaterLeg2, n2WaterLeg3, n2WaterLeg4]
+for L in n2Legs { for f in [top, bottom, front, back, left, right] { setColor(row, L, f, 0.18, 0.18, 0.20) } }
+for f in [top, bottom, front, back, left, right] { setTexture(row, n2WaterTank, f, wall_wood) }
+setColor(row, n2WaterTank, top, 0.35, 0.25, 0.18)
+
+// n3: stone gothic with setbacks and a tall spire.
+for f in [front, back, left, right] { setTexture(row, n3Tier1, f, wall_stone) }
+setColor(row, n3Tier1, top, 0.55, 0.52, 0.48)
+for f in [top, bottom, front, back, left, right] { setTexture(row, n3Spire, f, wall_panel_dark) }
+
+// n4: blue glass tower with window-grid texture.
+for f in [front, back, left, right] { setTexture(row, n4Base, f, wall_panel_blue) }
+setColor(row, n4Base, top, 0.20, 0.25, 0.32)
+for f in [front, back, left, right] { setTexture(row, n4Tower, f, window_grid_2x2) }
+setColor(row, n4Tower, top, 0.18, 0.22, 0.30)
+for f in [top, bottom, front, back, left, right] { setTexture(row, n4Cap, f, wall_metal) }
+
+// n5: mixed-material banded modern.
+for f in [front, back, left, right] { setTexture(row, n5Band1, f, wall_brick_brown) }
+for f in [front, back, left, right] { setTexture(row, n5Band2, f, wall_panel_blue) }
+for f in [front, back, left, right] { setTexture(row, n5Band3, f, wall_stone) }
+for f in [front, back, left, right] { setTexture(row, n5Band4, f, wall_panel_dark) }
+for f in [front, back, left, right] { setTexture(row, n5Band5, f, window_grid_3x3) }
+for f in [top, bottom, front, back, left, right] { setTexture(row, n5Cap, f, wall_metal) }
+
+// Lamp posts.
+let lamps = [lampS1, lampS2, lampS3, lampS4, lampS5,
+             lampN1, lampN2, lampN3, lampN4, lampN5]
+for L in lamps { for f in [top, bottom, front, back, left, right] { setColor(row, L, f, 0.12, 0.12, 0.15) } }
+
+// Trees.
+let trunks = [treeT1, treeT2, treeT3, treeT4]
+for t in trunks { for f in [top, bottom, front, back, left, right] { setColor(row, t, f, 0.30, 0.18, 0.10) } }
+let canopies = [treeC1, treeC2, treeC3, treeC4]
+for c in canopies { for f in [top, bottom, front, back, left, right] { setColor(row, c, f, 0.20, 0.45, 0.22) } }

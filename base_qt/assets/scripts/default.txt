@@ -1,0 +1,84 @@
+// Multi-tiered tower under 80 units tall. Layers from the ground up:
+//   plaza (concrete), steps (stone), brick lobby/podium, four
+//   glass-clad corner pillars and a central glass core, a stepped
+//   upper section, crown, metal cap.
+// The shape-grammar windowed-strip rules run on the tower blocks; the
+// non-tower geometry uses the texture pipeline (concrete, stone,
+// brick, metal panel).
+
+let FLOOR_PCTS = [0.05, 0.052, 0.0555, 0.0588, 0.0625, 0.0666, 0.0714, 0.0769, 0.083, 0.091, 0.1, 0.111, 0.125, 0.143, 0.1666, 0.2, 0.25, 0.333, 0.5]
+let ROOM_PCTS  = [0.0833, 0.0909, 0.1, 0.1111, 0.125, 0.1429, 0.1667, 0.2, 0.25, 0.333, 0.5]
+let WIN_PCTS   = [0.1, 0.12, 0.22, 0.26, 0.4, 0.5]
+let DARK = [0.15, 0.15, 0.15]
+let WIN  = [0.68, 0.85, 0.92]
+
+makeGroup(complex)
+useGroup(complex)
+
+// Foundation.
+plaza = obj(box,  0, 0,  0, 140, 140, 1)   // ground slab
+steps = obj(box, 30, 1, 30,  80,  80, 2)   // raised platform around the lobby
+
+// Lobby and podium (y=3..12).
+lobby   = obj(box, 35, 3, 35, 70, 70, 9)
+// Four wing extensions jutting from the lobby's mid-height for silhouette variety.
+wingN = obj(box, 50,  6,  28, 40, 4, 4)
+wingS = obj(box, 50,  6, 108, 40, 4, 4)
+wingW = obj(box, 28,  6,  50,  4, 4, 40)
+wingE = obj(box, 108, 6,  50,  4, 4, 40)
+
+// Mid tower (y=12..42): four corner pillars and a wider glass core.
+pNW  = obj(box, 38, 12, 38,  6,  6, 30)
+pNE  = obj(box, 96, 12, 38,  6,  6, 30)
+pSW  = obj(box, 38, 12, 96,  6,  6, 30)
+pSE  = obj(box, 96, 12, 96,  6,  6, 30)
+core = obj(box, 46, 12, 46, 48, 48, 30)
+
+// First setback (y=42..60).
+upper = obj(box, 50, 42, 50, 40, 40, 18)
+
+// Second setback / crown (y=60..72).
+crown = obj(box, 56, 60, 56, 28, 28, 12)
+
+// Decorative metal cap (y=72..78).
+cap = obj(box, 62, 72, 62, 16, 16, 6)
+
+let parts = [plaza, steps, lobby, wingN, wingS, wingW, wingE, pNW, pNE, pSW, pSE, core, upper, crown, cap]
+for p in parts { complex.insert(p) }
+
+// Shape grammar: split each face into windowed-room strips.
+rule Face         { split(Y, FLOOR_PCTS) { Floor* } }
+rule Floor        { split(faceAxis(), ROOM_PCTS) { Room*(idx) } }
+rule Room(r)      { if r % 2 == 0 { color(DARK) } else { WindowedRoom() } }
+rule WindowedRoom { split(Y, WIN_PCTS) { Strip*(idx) } }
+rule Strip(k)     { if k % 2 == 0 { color(DARK) } else { color(WIN) } }
+
+// Apply windowed grammar to every tower block (pillars, core, upper, crown).
+let towerBlocks = [pNW, pNE, pSW, pSE, core, upper, crown]
+for blk in towerBlocks { Face(blk, front, x)  Face(blk, back, x)  Face(blk, left, z)  Face(blk, right, z) }
+
+// Default top/bottom colors for the grammar-windowed tower blocks
+// (null = every block in the group). Set FIRST so any per-block calls
+// below win on the blocks that need a different roof or floor tone.
+// The grammar's color() calls already painted the side faces.
+setColor(complex, null, top,    0.30, 0.30, 0.32)
+setColor(complex, null, bottom, 0.10, 0.10, 0.10)
+
+// Textures on the non-grammar geometry.
+// Plaza: concrete sidewalk all around.
+for f in [top, bottom, front, back, left, right] { setTexture(complex, plaza, f, wall_concrete) }
+
+// Steps: cut-stone platform.
+for f in [top, bottom, front, back, left, right] { setTexture(complex, steps, f, wall_stone) }
+
+// Lobby: red brick on the four sides, dark coping on top/bottom.
+for f in [front, back, left, right] { setTexture(complex, lobby, f, wall_brick_red) }
+setColor(complex, lobby, top,    0.30, 0.16, 0.12)
+setColor(complex, lobby, bottom, 0.20, 0.10, 0.08)
+
+// Wings: brown brick to contrast the lobby.
+let wings = [wingN, wingS, wingW, wingE]
+for w in wings { for f in [top, bottom, front, back, left, right] { setTexture(complex, w, f, wall_brick_brown) } }
+
+// Cap: dark metal panel.
+for f in [top, bottom, front, back, left, right] { setTexture(complex, cap, f, wall_panel_dark) }

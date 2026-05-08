@@ -1,0 +1,65 @@
+// simpleHouse. Small home with main building, attached garage, front
+// porch, and a chimney. Uses the gable and hip roof primitives but
+// only flat colors (no textures). 60x60 plot.
+//
+// Block layout (X x Z footprints, Y is vertical):
+//   plot      60x60 ground slab
+//   house     16x16 main cube,    y=1..7
+//   houseRoof 16x16 gable on top, y=7..13 (ridge runs along Z, so the
+//             two sloped sides face +X and -X; gableFront/gableBack
+//             are the triangular -Z and +Z ends)
+//   garage    12x12 cube,         y=1..6,  to the right of the house
+//   garageRoof 12x12 hip,         y=6..10
+//   porch     12x6 cube in front of the house
+//   porchRoof 12x6 hip on top of the porch
+//   chimney   1x1x10 brick column from house roofline up through the
+//             right slope of the gable
+
+makeGroup(home)
+useGroup(home)
+
+plot       = obj(box,    0, 0,  0, 60, 60, 1)
+house      = obj(box,   22, 1, 22, 16, 16, 6)
+houseRoof  = obj(gable, 22, 7, 22, 16, 16, 6)
+garage     = obj(box,   42, 1, 26, 12, 12, 5)
+garageRoof = obj(hip,   42, 6, 26, 12, 12, 4)
+porch      = obj(box,   24, 1, 16, 12,  6, 3)
+porchRoof  = obj(hip,   24, 4, 16, 12,  6, 2)
+chimney    = obj(box,   36, 4, 30,  1,  1, 10)
+
+let parts = [plot, house, houseRoof, garage, garageRoof, porch, porchRoof, chimney]
+for p in parts { home.insert(p) }
+
+// Colors (no textures in this script).
+
+// Lawn: pale green-gray.
+for f in [top, bottom, front, back, left, right] { setColor(home, plot, f, 0.55, 0.65, 0.45) }
+
+// Main house walls: warm tan.
+for f in [top, bottom, front, back, left, right] { setColor(home, house, f, 0.78, 0.66, 0.50) }
+
+// Gable roof: dark red brick. The gable's faces are:
+//   bottom, slopeLeft, slopeRight, gableFront, gableBack
+for f in [bottom, slopeLeft, slopeRight, gableFront, gableBack] {
+    setColor(home, houseRoof, f, 0.45, 0.20, 0.16)
+}
+
+// Garage walls: light gray.
+for f in [top, bottom, front, back, left, right] { setColor(home, garage, f, 0.80, 0.80, 0.80) }
+
+// Garage hip roof: slate. Hip face names:
+//   bottom, eaveFront, eaveBack, hipLeft, hipRight
+for f in [bottom, eaveFront, eaveBack, hipLeft, hipRight] {
+    setColor(home, garageRoof, f, 0.32, 0.34, 0.36)
+}
+
+// Porch: wood brown.
+for f in [top, bottom, front, back, left, right] { setColor(home, porch, f, 0.58, 0.42, 0.30) }
+
+// Porch hip roof: darker wood.
+for f in [bottom, eaveFront, eaveBack, hipLeft, hipRight] {
+    setColor(home, porchRoof, f, 0.38, 0.26, 0.18)
+}
+
+// Chimney: brick red.
+for f in [top, bottom, front, back, left, right] { setColor(home, chimney, f, 0.58, 0.28, 0.22) }
